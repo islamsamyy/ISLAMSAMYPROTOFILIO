@@ -24,6 +24,7 @@ import {
 import { SiteHeader } from '@/components/navigation/SiteHeader';
 import { SiteFooter } from '@/components/navigation/SiteFooter';
 import { TiltCard } from '@/components/ui/TiltCard';
+import { ProjectEstimatorSection } from '@/components/home/ProjectEstimatorSection';
 import { usePricing } from '@/lib/hooks';
 import { useLanguage } from '@/context/LanguageContext';
 import { PricingPackage, localizePackage } from '@/data/seedPricing';
@@ -338,6 +339,9 @@ export default function PricingPage() {
               );
             })}
           </div>
+
+          {/* INTERACTIVE SCOPE & ROI ESTIMATOR */}
+          <ProjectEstimatorSection />
 
           {/* SECTION 2: 1-ON-1 ARCHITECTURE ADVISORY SESSIONS */}
           <div className="p-8 sm:p-12 rounded-3xl bg-surface-container-low/95 dark:bg-surface-container-low/60 backdrop-blur-2xl border border-outline-variant dark:border-white/[0.08] shadow-sm dark:shadow-[0_16px_50px_rgba(0,0,0,0.35)] flex flex-col lg:flex-row lg:items-center justify-between gap-8">

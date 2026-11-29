@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Calendar, Check, Clock, Copy, Download, ShieldCheck, Sparkles, Video, X } from 'lucide-react';
+import { track } from '@vercel/analytics';
 import { SiteHeader } from '@/components/navigation/SiteHeader';
 import { SiteFooter } from '@/components/navigation/SiteFooter';
 import { TiltCard } from '@/components/ui/TiltCard';
@@ -220,6 +221,7 @@ function BookPageContent() {
   const handleSelectPackage = (pkgId: string) => {
     setSelectedPkgId(pkgId);
     setPkgError(null);
+    track('book_package_selected', { packageId: pkgId });
     setTimeout(() => {
       packagePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 100);
@@ -259,9 +261,9 @@ function BookPageContent() {
           : `[Flexible Kickoff | ${billingCycle === 'retainer' ? 'Monthly Retainer' : 'Milestone'}]`;
       const combinedNotes = pkgNotes.trim() ? `${channelNote} ${pkgNotes.trim()}` : channelNote;
 
-      await saveReservation({
+      const reservationPayload = {
         id: bookingId,
-        type: 'package',
+        type: 'package' as const,
         packageId: rawSelectedPkg.id,
         clientName: trimmedName,
         clientEmail: trimmedEmail,
@@ -271,11 +273,19 @@ function BookPageContent() {
         scheduledTime: isScheduled ? pkgTime : 'To be scheduled',
         timezone: isScheduled ? pkgTz : 'UTC+2',
         amount: effectivePrice,
-        status: isScheduled ? 'confirmed' : 'pending',
+        status: (isScheduled ? 'confirmed' : 'pending') as 'confirmed' | 'pending',
         notes: combinedNotes,
         meetLink,
         createdAt: new Date().toISOString().split('T')[0],
-      });
+      };
+
+      await saveReservation(reservationPayload);
+      track('book_submitted', { type: 'package', packageId: rawSelectedPkg.id, kickoffMode });
+      fetch('/api/bookings/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reservationPayload),
+      }).catch(() => {});
 
       setConfirmedBooking({
         id: bookingId,
@@ -321,9 +331,9 @@ function BookPageContent() {
           ? consultationRates?.session30Min || '$90'
           : consultationRates?.session60Min || '$150';
 
-      await saveReservation({
+      const consultPayload = {
         id: bookingId,
-        type: 'consultation',
+        type: 'consultation' as const,
         clientName: trimmedName,
         clientEmail: trimmedEmail,
         company: trimmedCompany,
@@ -332,11 +342,19 @@ function BookPageContent() {
         scheduledTime: selectedTime,
         timezone: selectedTz,
         amount: fee,
-        status: 'confirmed',
+        status: 'confirmed' as const,
         notes: consultChallenge.trim(),
         meetLink: DEFAULT_MEET_LINK,
         createdAt: new Date().toISOString().split('T')[0],
-      });
+      };
+
+      await saveReservation(consultPayload);
+      track('book_submitted', { type: 'consultation', duration: consultDuration });
+      fetch('/api/bookings/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(consultPayload),
+      }).catch(() => {});
 
       setConfirmedBooking({
         id: bookingId,
@@ -374,6 +392,7 @@ function BookPageContent() {
 
   const handleDownloadIcs = () => {
     if (!confirmedBooking || !confirmedBooking.dateIso) return;
+    track('book_ics_downloaded', { bookingId: confirmedBooking.id });
     const ics = buildIcsContent({
       id: confirmedBooking.id,
       itemName: confirmedBooking.itemName,

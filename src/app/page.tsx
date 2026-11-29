@@ -8,8 +8,6 @@ import { motion } from 'framer-motion';
 import { SiteHeader } from '@/components/navigation/SiteHeader';
 import { SiteFooter } from '@/components/navigation/SiteFooter';
 import { Hero3DOrbit } from '@/components/canvas/Hero3DOrbit';
-import { ParticleMeshCanvas } from '@/components/canvas/ParticleMeshCanvas';
-import { CyberneticGridCanvas } from '@/components/canvas/CyberneticGridCanvas';
 import { TiltCard } from '@/components/ui/TiltCard';
 import { ScrollRevealSection } from '@/components/animation/ScrollRevealSection';
 import { submitContactInquiry } from '@/lib/data-store';
@@ -19,49 +17,58 @@ import { localizePackage } from '@/data/seedPricing';
 import { cleanProjectText, getProjectCover, isDiagramAsset } from '@/lib/utils';
 import { WhatsAppFloatingButton, WHATSAPP_NUMBER, WHATSAPP_INTERNATIONAL, WHATSAPP_URL, WhatsAppIcon } from '@/components/ui/WhatsAppButton';
 
+const CyberneticGridCanvas = dynamic(
+  () => import('@/components/canvas/CyberneticGridCanvas').then((m) => m.CyberneticGridCanvas),
+  { ssr: false }
+);
+
 const ClientReviewsSection = dynamic(
   () => import('@/components/home/ClientReviewsSection').then((m) => m.ClientReviewsSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const ExperienceTimelineSection = dynamic(
   () => import('@/components/home/ExperienceTimelineSection').then((m) => m.ExperienceTimelineSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const CertificationsSection = dynamic(
   () => import('@/components/home/CertificationsSection').then((m) => m.CertificationsSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-48 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-48 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const ProjectsSlideshowSection = dynamic(
   () => import('@/components/home/ProjectsSlideshowSection').then((m) => m.ProjectsSlideshowSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-96 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-96 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const TechArsenalSection = dynamic(
   () => import('@/components/home/TechArsenalSection').then((m) => m.TechArsenalSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-48 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-48 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const IndustrySolutionsSection = dynamic(
   () => import('@/components/home/IndustrySolutionsSection').then((m) => m.IndustrySolutionsSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-72 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-72 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const FeaturedProjectsGridSection = dynamic(
   () => import('@/components/home/FeaturedProjectsGridSection').then((m) => m.FeaturedProjectsGridSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-96 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-96 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const DeliveryProcessSection = dynamic(
   () => import('@/components/home/DeliveryProcessSection').then((m) => m.DeliveryProcessSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const LatestInsightsSection = dynamic(
   () => import('@/components/home/LatestInsightsSection').then((m) => m.LatestInsightsSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const ExecutiveFaqSection = dynamic(
   () => import('@/components/home/ExecutiveFaqSection').then((m) => m.ExecutiveFaqSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-64 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 const OperationsResearchSection = dynamic(
   () => import('@/components/home/OperationsResearchSection').then((m) => m.OperationsResearchSection),
-  { ssr: false, loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-96 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-96 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
+);
+const ProjectEstimatorSection = dynamic(
+  () => import('@/components/home/ProjectEstimatorSection').then((m) => m.ProjectEstimatorSection),
+  { loading: () => <div className="py-12 max-w-7xl mx-auto px-4"><div className="h-72 rounded-2xl bg-surface-container/30 animate-pulse" /></div> }
 );
 
 export default function PortfolioHomePage() {
@@ -581,6 +588,9 @@ export default function PortfolioHomePage() {
 
       {/* EXECUTIVE FAQ & TECHNICAL READINESS */}
       <ExecutiveFaqSection />
+
+      {/* INTERACTIVE ROI & SCOPE ESTIMATOR */}
+      <ProjectEstimatorSection />
 
       {/* Cybernetic Grid Horizon Transition */}
       <div className="w-full relative overflow-hidden -my-10 pointer-events-none flex justify-center">

@@ -107,21 +107,12 @@ export const metadata: Metadata = {
     locale: "en_US",
     alternateLocale: ["ar_EG", "ar_SA"],
     siteName: "Islam Samy — Enterprise Solutions & Data Engineering",
-    images: [
-      {
-        url: "/images/250LOGO.png",
-        width: 512,
-        height: 512,
-        alt: "Islam Samy — Enterprise Solutions & Data Engineering",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Islam Samy — ERP Systems, Data Engineering, Software & Web, Power BI & AI/ML",
     description:
       "Production-grade ERP, Data Engineering, Full-Stack Online Systems, Power BI Dashboards, and AI/ML solutions customized for every industry.",
-    images: ["/images/250LOGO.png"],
   },
 };
 

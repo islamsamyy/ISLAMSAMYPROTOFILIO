@@ -15,9 +15,18 @@ export function GlobalBackgroundClient() {
     // Skip heavy Three.js WebGL canvas on mobile phones (< 768px) or reduced-motion
     const isDesktop = window.matchMedia('(min-width: 768px)').matches;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isDesktop && !prefersReduced) {
-      setEnableWebGL(true);
+    if (!isDesktop || prefersReduced) return;
+
+    // Defer WebGL initialization until browser is idle so FCP/LCP stay instant
+    const ric = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    if (ric) {
+      const id = ric(() => setEnableWebGL(true), { timeout: 1200 });
+      return () => (window as any).cancelIdleCallback?.(id);
     }
+    const timer = setTimeout(() => setEnableWebGL(true), 600);
+    return () => clearTimeout(timer);
   }, []);
 
   if (!enableWebGL) {
