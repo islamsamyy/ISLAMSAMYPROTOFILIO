@@ -128,6 +128,14 @@ export default function RootLayout({
       className={`dark ${inter.variable} ${cairo.variable} ${jetbrainsMono.variable}`}
     >
       <head>
+        {/* Google Tag (GTM-K8LHM45P) */}
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K8LHM45P"></script>
+        <script
+          id="google-tag-gtm"
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`,
+          }}
+        />
         {/* Anti-FOUC Blocking Theme Initializer: executes synchronously before render */}
         <script
           id="islam-theme-anti-fouc"
