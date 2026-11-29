@@ -220,6 +220,14 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,ads_click,all_inclusive,alt_route,analytics,arrow_back,arrow_forward,arrow_outward,article,bar_chart,calendar_month,calendar_today,check_circle,close,code,code_blocks,database,dataset,deployed_code,dns,edit_note,event_available,folder,folder_off,handshake,history_edu,hotel,hub,image,keyboard_arrow_up,link,location_on,lock,mail,menu_book,military_tech,neurology,open_in_new,payments,pending_actions,phone,photo_library,post_add,psychology,query_stats,rate_review,reviews,schedule,search,send,shield,smart_toy,speed,star,terminal,tune,verified,verified_user,video_call,web&display=swap"
           rel="stylesheet"
         />
+        {/* Microsoft Clarity Analytics */}
+        <script
+          id="microsoft-clarity"
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zl4y8pdsg0");`,
+          }}
+        />
       </head>
       <body
         suppressHydrationWarning
