@@ -67,6 +67,7 @@ export interface Database {
           steps: { title: string; description: string }[] | null;
           github_url: string | null;
           readme_content: string | null;
+          video_url: string | null;
           display_order: number;
           created_at: string;
           updated_at: string;
@@ -102,6 +103,7 @@ export interface Database {
           steps?: { title: string; description: string }[] | null;
           github_url?: string | null;
           readme_content?: string | null;
+          video_url?: string | null;
           display_order?: number;
           created_at?: string;
           updated_at?: string;

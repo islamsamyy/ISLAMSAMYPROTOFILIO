@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react', 'three', 'framer-motion'],
   },
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: "https",

@@ -79,6 +79,7 @@ export default function AdminProjectsPage() {
   const [highlightsStr, setHighlightsStr] = useState('Sub-second analytics lakehouse\nReal-time CDC pipeline from OPERA PMS');
   const [liveDemoUrl, setLiveDemoUrl] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
   const [galleryImagesStr, setGalleryImagesStr] = useState('');
   const [stepsStr, setStepsStr] = useState('');
   const [featured, setFeatured] = useState(true);
@@ -247,6 +248,7 @@ export default function AdminProjectsPage() {
     setHighlightsStr('Engineered Operations-Research-driven ERP system\nReduced operational overhead by 60%');
     setLiveDemoUrl('');
     setGithubUrl('');
+    setVideoUrl('');
     setGalleryImagesStr('');
     setStepsStr('');
     setFeatured(true);
@@ -283,6 +285,7 @@ export default function AdminProjectsPage() {
     setHighlightsStr(p.architectureHighlights.join('\n'));
     setLiveDemoUrl(p.liveDemoUrl || '');
     setGithubUrl(p.githubUrl || '');
+    setVideoUrl(p.videoUrl || '');
     setGalleryImagesStr((p.galleryImages || []).join('\n'));
     setStepsStr((p.steps || []).map((st) => `${st.title} | ${st.description}`).join('\n'));
     setFeatured(p.featured);
@@ -416,6 +419,7 @@ export default function AdminProjectsPage() {
         steps,
         readmeContent: readmeContent.trim() || undefined,
         githubUrl: githubUrl.trim() || undefined,
+        videoUrl: videoUrl.trim() || undefined,
         displayOrder: priorityOrder > 0 ? priorityOrder : editingProject?.displayOrder,
       };
 
@@ -895,6 +899,20 @@ export default function AdminProjectsPage() {
                         >
                           Add URL
                         </button>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/20">
+                        <label htmlFor="project-video-url" className="text-xs font-semibold text-on-surface">
+                          60-Second Video Walkthrough URL (YouTube or Loom)
+                        </label>
+                        <input
+                          id="project-video-url"
+                          type="url"
+                          value={videoUrl}
+                          onChange={(e) => setVideoUrl(e.target.value)}
+                          placeholder="https://www.youtube.com/watch?v=... or https://www.loom.com/share/..."
+                          className="px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
                       </div>
                     </div>
                     )}

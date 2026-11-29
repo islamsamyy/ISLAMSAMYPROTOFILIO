@@ -135,6 +135,23 @@ function BookPageContent() {
 
   const packagePanelRef = useRef<HTMLDivElement | null>(null);
   const didApplyUrlRef = useRef(false);
+  const [bookedSlots, setBookedSlots] = useState<{ date: string; time: string }[]>([]);
+
+  const fetchBookedSlots = async () => {
+    try {
+      const res = await fetch('/api/bookings/availability', { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.booked)) setBookedSlots(json.booked);
+      }
+    } catch {
+      // Non-fatal: allow booking if availability endpoint is unreachable
+    }
+  };
+
+  useEffect(() => {
+    fetchBookedSlots();
+  }, []);
 
   // Confirmation state
   const [confirmedBooking, setConfirmedBooking] = useState<{
@@ -210,6 +227,25 @@ function BookPageContent() {
     () => dates.find((d) => d.iso === selectedDateIso) || dates[0],
     [dates, selectedDateIso]
   );
+
+  const isSlotBooked = (dateFullEn: string | undefined, slot: string) => {
+    if (!dateFullEn) return false;
+    return bookedSlots.some((b) => b.date === dateFullEn && b.time === slot);
+  };
+
+  useEffect(() => {
+    if (isSlotBooked(selectedPkgDateObj?.fullEn, pkgTime)) {
+      const firstOpen = timeSlots.find((s) => !isSlotBooked(selectedPkgDateObj?.fullEn, s));
+      if (firstOpen) setPkgTime(firstOpen);
+    }
+  }, [selectedPkgDateObj?.fullEn, bookedSlots]);
+
+  useEffect(() => {
+    if (isSlotBooked(selectedConsultDateObj?.fullEn, selectedTime)) {
+      const firstOpen = timeSlots.find((s) => !isSlotBooked(selectedConsultDateObj?.fullEn, s));
+      if (firstOpen) setSelectedTime(firstOpen);
+    }
+  }, [selectedConsultDateObj?.fullEn, bookedSlots]);
 
   const getEffectivePrice = (pkg: PricingPackage) => {
     if (billingCycle === 'milestone') return pkg.price;
@@ -720,23 +756,29 @@ function BookPageContent() {
                             <div className="flex flex-col gap-2">
                               <span className="text-xs font-semibold text-on-surface">{t('book.selectSlot')}</span>
                               <div role="radiogroup" aria-label={t('book.selectSlot')} className="grid grid-cols-2 gap-2">
-                                {timeSlots.map((slot) => (
-                                  <button
-                                    key={slot}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={pkgTime === slot}
-                                    onClick={() => setPkgTime(slot)}
-                                    dir="ltr"
-                                    className={`py-2 px-2.5 rounded-xl text-xs font-mono transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                                      pkgTime === slot
-                                        ? 'bg-secondary text-on-secondary border-secondary shadow-sm font-bold'
-                                        : 'bg-surface-container-low border-outline-variant/40 hover:border-secondary/40 text-on-surface'
-                                    }`}
-                                  >
-                                    {slot}
-                                  </button>
-                                ))}
+                                {timeSlots.map((slot) => {
+                                  const booked = isSlotBooked(selectedPkgDateObj?.fullEn, slot);
+                                  return (
+                                    <button
+                                      key={slot}
+                                      type="button"
+                                      role="radio"
+                                      aria-checked={pkgTime === slot && !booked}
+                                      disabled={booked}
+                                      onClick={() => !booked && setPkgTime(slot)}
+                                      dir="ltr"
+                                      className={`py-2 px-2.5 rounded-xl text-xs font-mono transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                                        booked
+                                          ? 'bg-surface-container-high/40 border-outline-variant/20 text-on-surface-variant/45 line-through cursor-not-allowed'
+                                          : pkgTime === slot
+                                          ? 'bg-secondary text-on-secondary border-secondary shadow-sm font-bold'
+                                          : 'bg-surface-container-low border-outline-variant/40 hover:border-secondary/40 text-on-surface'
+                                      }`}
+                                    >
+                                      {slot}{booked ? (isAr ? ' (محجوز)' : ' (Booked)') : ''}
+                                    </button>
+                                  );
+                                })}
                               </div>
                             </div>
 
@@ -1031,23 +1073,29 @@ function BookPageContent() {
                 <div className="flex flex-col gap-3">
                   <span className="text-xs font-semibold text-on-surface">{t('book.selectSlot')}</span>
                   <div role="radiogroup" aria-label={t('book.selectSlot')} className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {timeSlots.map((slot) => (
-                      <button
-                        key={slot}
-                        type="button"
-                        role="radio"
-                        aria-checked={selectedTime === slot}
-                        onClick={() => setSelectedTime(slot)}
-                        dir="ltr"
-                        className={`py-2 px-3 rounded-xl text-xs font-mono transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                          selectedTime === slot
-                            ? 'bg-secondary text-on-secondary border-secondary shadow-sm'
-                            : 'bg-surface-container-lowest border-outline-variant hover:border-secondary/40 text-on-surface'
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    ))}
+                    {timeSlots.map((slot) => {
+                      const booked = isSlotBooked(selectedConsultDateObj?.fullEn, slot);
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          role="radio"
+                          aria-checked={selectedTime === slot && !booked}
+                          disabled={booked}
+                          onClick={() => !booked && setSelectedTime(slot)}
+                          dir="ltr"
+                          className={`py-2 px-3 rounded-xl text-xs font-mono transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                            booked
+                              ? 'bg-surface-container-high/40 border-outline-variant/20 text-on-surface-variant/45 line-through cursor-not-allowed'
+                              : selectedTime === slot
+                              ? 'bg-secondary text-on-secondary border-secondary shadow-sm'
+                              : 'bg-surface-container-lowest border-outline-variant hover:border-secondary/40 text-on-surface'
+                          }`}
+                        >
+                          {slot}{booked ? (isAr ? ' (محجوز)' : ' (Booked)') : ''}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

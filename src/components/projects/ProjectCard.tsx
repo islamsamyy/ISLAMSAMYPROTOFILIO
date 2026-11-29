@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight, ExternalLink, Layers, Sparkles, Image as ImageIcon } from 'lucide-react';
 import { ProjectItem } from '@/data/seedProjects';
@@ -171,11 +172,12 @@ export function ProjectCard({
               />
             </div>
           ) : (
-            <img
+            <Image
               src={coverSrc}
               alt={project.title}
-              loading="lazy"
-              className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover object-top group-hover:scale-[1.04] transition-transform duration-500 ease-out"
             />
           )}
 

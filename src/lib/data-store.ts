@@ -201,6 +201,9 @@ export function mapProjectRowToItem(row: any): ProjectItem {
     githubUrl: row.github_url !== null && row.github_url !== undefined
       ? (row.github_url || undefined)
       : seed?.githubUrl,
+    videoUrl: row.video_url !== null && row.video_url !== undefined
+      ? (row.video_url || undefined)
+      : seed?.videoUrl,
     displayOrder: typeof row.display_order === 'number' ? row.display_order : seed?.displayOrder,
   };
 }
@@ -229,6 +232,7 @@ export function mapProjectItemToRow(p: ProjectItem) {
     steps: p.steps || [],
     github_url: p.githubUrl ?? null,
     readme_content: p.readmeContent ?? null,
+    video_url: p.videoUrl ?? null,
     ...(typeof p.displayOrder === 'number' ? { display_order: p.displayOrder } : {}),
     updated_at: new Date().toISOString()
   };
@@ -342,39 +346,59 @@ export function setStoredProjects(projects: ProjectItem[]) {
   notifyLocal('projects');
 }
 
-export async function fetchProjectsFromSupabase(): Promise<ProjectItem[]> {
-  try {
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*')
-      .order('display_order', { ascending: true });
+let inflightProjectsFetch: Promise<ProjectItem[]> | null = null;
+let lastProjectsFetchTime = 0;
+let lastProjectsFetchResult: ProjectItem[] | null = null;
 
-    if (error || !data || data.length === 0) {
-      return getStoredProjects();
-    }
-    const deletedIds = getDeletedProjectIds();
-    const localById = new Map(getStoredProjects().map((p) => [p.id, p]));
-    const mapped = data
-      .filter((row: any) => !deletedIds.has(row.id))
-      .map((row: any) => {
-        const item = mapProjectRowToItem(row);
-        const local = localById.get(item.id);
-        if (local) {
-          if (!Array.isArray(row.gallery_images) && (!item.galleryImages || item.galleryImages.length === 0) && local.galleryImages?.length) {
-            item.galleryImages = local.galleryImages;
-          }
-          if (!Array.isArray(row.steps) && (!item.steps || item.steps.length === 0) && local.steps?.length) {
-            item.steps = local.steps;
-          }
-        }
-        return item;
-      });
-    const merged = sortProjectsByImportance(mergeMissingSeedProjects(mapped));
-    cacheLocally(STORAGE_KEYS.PROJECTS, merged);
-    return merged;
-  } catch {
-    return getStoredProjects();
+export async function fetchProjectsFromSupabase(force = false): Promise<ProjectItem[]> {
+  const now = Date.now();
+  if (!force && lastProjectsFetchResult && now - lastProjectsFetchTime < 30_000) {
+    return lastProjectsFetchResult;
   }
+  if (!force && inflightProjectsFetch) {
+    return inflightProjectsFetch;
+  }
+
+  inflightProjectsFetch = (async () => {
+    try {
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .order('display_order', { ascending: true });
+
+      if (error || !data || data.length === 0) {
+        return getStoredProjects();
+      }
+      const deletedIds = getDeletedProjectIds();
+      const localById = new Map(getStoredProjects().map((p) => [p.id, p]));
+      const mapped = data
+        .filter((row: any) => !deletedIds.has(row.id))
+        .map((row: any) => {
+          const item = mapProjectRowToItem(row);
+          const local = localById.get(item.id);
+          if (local) {
+            if (!Array.isArray(row.gallery_images) && (!item.galleryImages || item.galleryImages.length === 0) && local.galleryImages?.length) {
+              item.galleryImages = local.galleryImages;
+            }
+            if (!Array.isArray(row.steps) && (!item.steps || item.steps.length === 0) && local.steps?.length) {
+              item.steps = local.steps;
+            }
+          }
+          return item;
+        });
+      const merged = sortProjectsByImportance(mergeMissingSeedProjects(mapped));
+      cacheLocally(STORAGE_KEYS.PROJECTS, merged);
+      lastProjectsFetchResult = merged;
+      lastProjectsFetchTime = Date.now();
+      return merged;
+    } catch {
+      return getStoredProjects();
+    } finally {
+      inflightProjectsFetch = null;
+    }
+  })();
+
+  return inflightProjectsFetch;
 }
 
 export async function saveProject(project: ProjectItem) {

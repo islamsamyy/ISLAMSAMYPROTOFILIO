@@ -261,6 +261,39 @@ export function ProjectDetailClient({ projectId, initialProject }: ProjectDetail
             </section>
           )}
 
+          {/* OPTIONAL 60-SECOND VIDEO WALKTHROUGH EMBED */}
+          {project.videoUrl && (() => {
+            const raw = project.videoUrl.trim();
+            let embedUrl = raw;
+            const ytWatch = raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            const loomShare = raw.match(/loom\.com\/share\/([a-zA-Z0-9]+)/);
+            if (ytWatch) embedUrl = `https://www.youtube.com/embed/${ytWatch[1]}`;
+            else if (loomShare) embedUrl = `https://www.loom.com/embed/${loomShare[1]}`;
+
+            return (
+              <section
+                aria-label={language === 'ar' ? 'جولة فيديو للمشروع' : 'Project Video Walkthrough'}
+                className="p-4 sm:p-6 rounded-3xl bg-surface-container-low/70 dark:bg-surface-container-low/45 backdrop-blur-2xl border border-primary/25 flex flex-col gap-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs uppercase tracking-wider text-secondary font-bold">
+                    {language === 'ar' ? 'جولة فيديو سريعة للنظام (60 ثانية)' : '60-Second System Walkthrough'}
+                  </span>
+                </div>
+                <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-outline-variant/25 bg-black">
+                  <iframe
+                    src={embedUrl}
+                    title={`${project.title} walkthrough video`}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
+              </section>
+            );
+          })()}
+
           {/* PROJECT INFO & TECH STACK BAR (FULL WIDTH) */}
           <section className="p-6 sm:p-7 rounded-3xl bg-surface-container-low/60 dark:bg-surface-container-low/45 backdrop-blur-2xl border border-outline-variant/25 dark:border-white/[0.08] flex flex-col gap-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

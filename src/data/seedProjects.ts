@@ -26,6 +26,7 @@ export interface ProjectItem {
   steps?: { title: string; description: string }[];
   readmeContent?: string;
   githubUrl?: string;
+  videoUrl?: string;
   displayOrder?: number;
 }
 
