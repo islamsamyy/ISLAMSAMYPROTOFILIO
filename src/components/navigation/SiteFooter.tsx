@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
 
 export function SiteFooter() {
@@ -16,9 +17,11 @@ export function SiteFooter() {
           <div className="flex flex-col gap-3 md:col-span-1">
             <Link href="/" className="flex items-center gap-2.5 group">
               <div className="relative flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
-                <img
+                <Image
                   src="/images/artboard-mark.png"
-                  alt="Islam Samy"
+                  alt=""
+                  width={32}
+                  height={32}
                   className="h-8 w-auto object-contain filter drop-shadow-sm dark:drop-shadow-[0_0_10px_rgba(255,255,255,0.25)] dark:brightness-110"
                 />
               </div>

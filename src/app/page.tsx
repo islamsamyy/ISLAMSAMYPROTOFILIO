@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import { SiteHeader } from '@/components/navigation/SiteHeader';
@@ -283,7 +284,14 @@ export default function PortfolioHomePage() {
         {/* Islam Samy Portrait Card with Clean Vercel Border */}
         <div className="relative z-10 p-1 rounded-3xl bg-outline-variant dark:bg-[#262626] shadow-xl dark:shadow-[0_20px_50px_rgba(0,0,0,0.8)] hover:shadow-2xl transition-all duration-500">
           <div className="relative w-64 h-72 sm:w-72 sm:h-80 rounded-[22px] overflow-hidden bg-surface-container-lowest flex items-center justify-center group">
-            <img alt="Islam Samy - Data Engineer &amp; ERP Systems Architect" className="w-full h-full object-cover object-top filter brightness-105 contrast-105 group-hover:scale-105 transition-transform duration-500" src="/images/islam-samy-portrait.jpg" />
+            <Image
+              alt="Islam Samy - Data Engineer & ERP Systems Architect"
+              src="/images/islam-samy-portrait.jpg"
+              fill
+              priority
+              sizes="(max-width: 640px) 256px, 288px"
+              className="object-cover object-top filter brightness-105 contrast-105 group-hover:scale-105 transition-transform duration-500"
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-80"></div>
             <div className="absolute bottom-3 left-3 right-3 p-2.5 rounded-xl bg-surface-container-lowest/95 border border-white/15 shadow-sm flex items-center justify-between">
               <div className="flex flex-col text-left">
@@ -685,25 +693,25 @@ export default function PortfolioHomePage() {
 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 {/*  Name Input  */}
 <div className="flex flex-col gap-1.5">
-<label className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formName', 'Your Name *')}</label>
-<input value={inqName} onChange={(e) => setInqName(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary" placeholder={t('contact.formNamePlaceholder', 'e.g. Omar Mansour')} required type="text" />
+<label htmlFor="inq-name" className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formName', 'Your Name *')}</label>
+<input id="inq-name" value={inqName} onChange={(e) => setInqName(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary" placeholder={t('contact.formNamePlaceholder', 'e.g. Omar Mansour')} required type="text" />
 </div>
 {/*  Email Input  */}
 <div className="flex flex-col gap-1.5">
-<label className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formEmail', 'Work Email *')}</label>
-<input value={inqEmail} onChange={(e) => setInqEmail(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary" placeholder={t('contact.formEmailPlaceholder', 'omar@company.com')} required type="email" />
+<label htmlFor="inq-email" className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formEmail', 'Work Email *')}</label>
+<input id="inq-email" value={inqEmail} onChange={(e) => setInqEmail(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary" placeholder={t('contact.formEmailPlaceholder', 'omar@company.com')} required type="email" />
 </div>
 </div>
 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 {/*  Company / Project Name  */}
 <div className="flex flex-col gap-1.5">
-<label className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formCompany', 'Company / Venture')}</label>
-<input value={inqCompany} onChange={(e) => setInqCompany(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary" placeholder={t('contact.formCompanyPlaceholder', 'e.g. Nexa Hospitality Group')} type="text" />
+<label htmlFor="inq-company" className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formCompany', 'Company / Venture')}</label>
+<input id="inq-company" value={inqCompany} onChange={(e) => setInqCompany(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary" placeholder={t('contact.formCompanyPlaceholder', 'e.g. Nexa Hospitality Group')} type="text" />
 </div>
 {/*  Project Type Selection  */}
 <div className="flex flex-col gap-1.5">
-<label className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formFocus', 'Engagement Focus *')}</label>
-<select value={inqFocus} onChange={(e) => setInqFocus(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary" required>
+<label htmlFor="inq-focus" className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formFocus', 'Engagement Focus *')}</label>
+<select id="inq-focus" value={inqFocus} onChange={(e) => setInqFocus(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary" required>
 <option value="custom-erp">{t('contact.formFocusErp', 'Custom ERP System Architecture & Development')}</option>
 <option value="ai-agents">{t('contact.formFocusAi', 'Autonomous AI Agents & Intelligent Workflows')}</option>
 <option value="n8n-automation">{t('contact.formFocusAutomation', 'n8n & Python Workflow Automation (Cost Reduction)')}</option>
@@ -716,8 +724,8 @@ export default function PortfolioHomePage() {
 </div>
 {/*  Message Input  */}
 <div className="flex flex-col gap-1.5">
-<label className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formMessage', 'Project Objectives & Requirements *')}</label>
-<textarea value={inqMessage} onChange={(e) => setInqMessage(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary" placeholder={t('contact.formMessagePlaceholder', 'Describe your data sources, expected metrics, target timelines, or existing operational bottlenecks...')} required rows={4}></textarea>
+<label htmlFor="inq-message" className="font-label-sm text-label-sm text-on-surface uppercase">{t('contact.formMessage', 'Project Objectives & Requirements *')}</label>
+<textarea id="inq-message" value={inqMessage} onChange={(e) => setInqMessage(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary" placeholder={t('contact.formMessagePlaceholder', 'Describe your data sources, expected metrics, target timelines, or existing operational bottlenecks...')} required rows={4}></textarea>
 </div>
 {/*  Submit Button  */}
 <button disabled={inqSending} className="w-full mt-2 py-4 rounded-xl bg-primary text-on-primary font-headline-sm text-label-md uppercase tracking-wider shadow-sm hover:bg-primary/90 hover:shadow-md transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50" type="submit">

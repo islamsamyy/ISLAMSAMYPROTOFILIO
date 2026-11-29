@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Menu, X, Shield, Globe } from 'lucide-react';
@@ -101,9 +102,13 @@ export function SiteHeader() {
         >
           {/* Transparent Logo Crest without frame */}
           <div className="relative flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
-            <img
+            <Image
               src="/images/250LOGO.png"
-              alt="Islam Samy"
+              alt=""
+              width={56}
+              height={56}
+              priority
+              sizes="(max-width: 640px) 36px, (max-width: 768px) 48px, 56px"
               className="h-9 sm:h-12 md:h-14 w-auto object-contain filter drop-shadow-[0_1px_4px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_0_12px_rgba(255,255,255,0.28)] dark:brightness-110 transition-all duration-300"
             />
           </div>
