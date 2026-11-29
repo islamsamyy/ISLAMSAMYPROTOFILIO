@@ -29,7 +29,7 @@ import { GlobalBackgroundClient } from "@/components/canvas/GlobalBackgroundClie
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://islamsamy.dev";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://iislamsamy.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -107,12 +107,21 @@ export const metadata: Metadata = {
     locale: "en_US",
     alternateLocale: ["ar_EG", "ar_SA"],
     siteName: "Islam Samy — Enterprise Solutions & Data Engineering",
+    images: [
+      {
+        url: "/images/250LOGO.png",
+        width: 512,
+        height: 512,
+        alt: "Islam Samy — Enterprise Solutions & Data Engineering",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Islam Samy — ERP Systems, Data Engineering, Software & Web, Power BI & AI/ML",
     description:
       "Production-grade ERP, Data Engineering, Full-Stack Online Systems, Power BI Dashboards, and AI/ML solutions customized for every industry.",
+    images: ["/images/250LOGO.png"],
   },
 };
 
@@ -150,8 +159,16 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@graph": [
                 {
+                  "@type": "WebSite",
+                  "@id": `${SITE_URL}/#website`,
+                  "url": SITE_URL,
+                  "name": "Islam Samy — Enterprise Solutions & Data Engineering",
+                  "inLanguage": ["en-US", "ar-EG"]
+                },
+                {
                   "@type": "Person",
-                  "@id": "https://islamsamy.com/#person",
+                  "@id": `${SITE_URL}/#person`,
+                  "url": SITE_URL,
                   "name": "Islam Samy",
                   "jobTitle": "Data Engineer & ERP Systems Architect for Factories & Institutions",
                   "description": "Data Engineer & ERP Systems Architect building Operations-Research-driven resource management systems (ERP) for factories and institutions, with autonomous AI agents, workflow automations, and guaranteed ROI upon contracting.",
@@ -168,16 +185,17 @@ export default function RootLayout({
                   ],
                   "sameAs": [
                     "https://www.linkedin.com/in/islam-samy-3b72061a9/",
-                    "https://github.com/islam-samy"
+                    "https://github.com/islamsamyy"
                   ]
                 },
                 {
                   "@type": "ProfessionalService",
-                  "@id": "https://islamsamy.com/#service",
+                  "@id": `${SITE_URL}/#service`,
+                  "url": SITE_URL,
                   "name": "Islam Samy — Data & Enterprise Architecture Advisory",
                   "description": "High-impact consulting and implementation for Custom ERP Systems, AI Agents, Enterprise Automation, Real-Time Lakehouses, and Web Platforms.",
                   "provider": {
-                    "@id": "https://islamsamy.com/#person"
+                    "@id": `${SITE_URL}/#person`
                   },
                     "serviceType": [
                       "ERP Systems Engineering (أنظمة تخطيط موارد المؤسسات)",

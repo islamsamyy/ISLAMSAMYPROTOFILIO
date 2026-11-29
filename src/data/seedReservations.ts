@@ -1,6 +1,7 @@
 export interface BookingReservation {
   id: string;
   type: 'package' | 'consultation';
+  packageId?: string;
   clientName: string;
   clientEmail: string;
   company: string;

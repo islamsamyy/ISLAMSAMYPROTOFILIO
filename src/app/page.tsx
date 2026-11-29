@@ -133,35 +133,38 @@ export default function PortfolioHomePage() {
 </div>
 {/*  SECTION 1: HERO SECTION - EXECUTIVE 3D COMMAND CENTER  */}
 <section className="relative z-10 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-8 flex flex-col items-center text-center">
-{/*  Main Headline  */}
-<motion.div
-  initial={{ opacity: 0, scale: 0.98 }}
-  animate={{ opacity: 1, scale: 1 }}
-  transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-  className="max-w-4xl mx-auto mb-2"
->
+{/*  Main Headline — Instant LCP (no opacity: 0 delay)  */}
+<div className="max-w-4xl mx-auto mb-3">
   <h1 className="font-display-xl text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-on-surface leading-tight">
     {t('hero.headlineStart', 'Custom ERP Systems, AI Agents & Data Engineering.')} <span className="bg-gradient-to-r from-primary via-secondary to-tertiary-fixed bg-clip-text text-transparent">{t('hero.headlineGradient', 'Built to Scale Business Revenue.')}</span>
   </h1>
-  <p className="font-body-md text-xs sm:text-sm text-on-surface-variant max-w-2xl mx-auto mt-1 leading-relaxed">
+  <p className="font-body-md text-xs sm:text-sm text-on-surface-variant max-w-2xl mx-auto mt-1.5 leading-relaxed">
     {t('hero.subtitle', 'Data Engineer & ERP Systems Architect engineering custom resource management platforms for factories and institutions with Operations Research and guaranteed ROI.')}
   </p>
-</motion.div>
-{/*  Hero CTAs  */}
-<motion.div
-  initial={{ opacity: 0, y: 12 }}
-  animate={{ opacity: 1, y: 0 }}
-  transition={{ duration: 0.5, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-  className="flex flex-wrap items-center justify-center gap-3 mb-5"
->
-  <a className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-headline-sm text-xs uppercase tracking-wider shadow-sm hover:shadow-md hover:bg-primary/90 transition-all duration-300 hover:scale-105 active:scale-95" href="#projects">
-    <span className="material-symbols-outlined text-[18px]">analytics</span>
+</div>
+{/*  Hero CTAs — Primary Easy Booking + Internal Exploration  */}
+<div className="flex flex-wrap items-center justify-center gap-3 mb-4">
+  <Link
+    href="/book"
+    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-headline-sm text-xs uppercase tracking-wider shadow-md hover:shadow-lg hover:bg-primary/90 transition-all duration-300 hover:scale-105 active:scale-95"
+  >
+    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
+    <span>{language === 'ar' ? 'احجز اجتماع أو باقة الآن' : 'Book a Call or Package'}</span>
+  </Link>
+  <Link
+    href="/projects"
+    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-headline-sm text-xs uppercase tracking-wider shadow-sm border border-outline-variant transition-all duration-300 hover:scale-105 active:scale-95"
+  >
+    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
     <span>{t('hero.ctaProjects', 'Explore Real Projects')}</span>
-  </a>
-  <a className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-headline-sm text-xs uppercase tracking-wider shadow-sm border border-outline-variant transition-all duration-300 hover:scale-105 active:scale-95" href="#contact">
-    <span className="material-symbols-outlined text-[18px]">handshake</span>
-    <span>{t('hero.ctaCollaborate', "Let's Collaborate")}</span>
-  </a>
+  </Link>
+  <Link
+    href="/pricing"
+    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-headline-sm text-xs uppercase tracking-wider shadow-sm border border-outline-variant transition-all duration-300 hover:scale-105 active:scale-95"
+  >
+    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+    <span>{language === 'ar' ? 'الأسعار والباقات' : 'Packages & Pricing'}</span>
+  </Link>
   <a
     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white border border-emerald-600/30 dark:border-emerald-500/40 shadow-sm font-headline-sm text-xs uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95"
     href={WHATSAPP_URL}
@@ -169,13 +172,30 @@ export default function PortfolioHomePage() {
     rel="noopener noreferrer"
   >
     <WhatsAppIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:text-white" />
-    <span>{t('hero.ctaWhatsApp', 'WhatsApp:')} {WHATSAPP_NUMBER}</span>
+    <span>{t('hero.ctaWhatsApp', 'WhatsApp:')} <span dir="ltr">{WHATSAPP_NUMBER}</span></span>
   </a>
-  <a className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-container-lowest/80 text-on-surface-variant hover:text-on-surface border border-outline-variant/30 font-label-md text-xs transition-all duration-300 hover:scale-105 active:scale-95" href="https://www.linkedin.com/in/islam-samy-3b72061a9/" rel="noopener noreferrer" target="_blank">
-    <span className="material-symbols-outlined text-[18px]">open_in_new</span>
-    <span>{t('hero.ctaLinkedIn', 'LinkedIn Profile')}</span>
-  </a>
-</motion.div>
+</div>
+{/*  1-Click Express Booking Intent Bar — Reduces Bounce Rate  */}
+<div className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-4xl mx-auto">
+  <span className="text-[11px] font-mono text-on-surface-variant">
+    {language === 'ar' ? 'حجز سريع حسب احتياجك:' : 'Quick Start:'}
+  </span>
+  {[
+    { href: '/book?package=pkg-custom-erp-core', en: 'Custom ERP', ar: 'نظام ERP مخصص' },
+    { href: '/book?package=pkg-data-bi-suite', en: 'Power BI & Data', ar: 'Power BI وتحليل البيانات' },
+    { href: '/book?package=pkg-ai-operational-excellence', en: 'AI Agents & n8n', ar: 'وكلاء الذكاء الاصطناعي' },
+    { href: '/book?package=pkg-custom-web', en: 'Web & E-Commerce', ar: 'مواقع ومتاجر' },
+    { href: '/book?mode=consultation', en: '30-Min Triage Call', ar: 'جلسة تشخيص 30 دقيقة' },
+  ].map((item) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      className="px-3 py-1 rounded-full bg-surface-container-low/80 hover:bg-primary/15 border border-outline-variant/30 hover:border-primary/40 text-[11px] font-semibold text-on-surface-variant hover:text-primary transition-all"
+    >
+      {language === 'ar' ? item.ar : item.en}
+    </Link>
+  ))}
+</div>
 {/*  Integrated Executive Portrait & Orbit Core  */}
 <div className="relative w-full max-w-6xl mx-auto px-2">
   <div className="relative w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center">

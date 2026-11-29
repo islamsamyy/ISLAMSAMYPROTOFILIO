@@ -1,22 +1,61 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SiteHeader } from '@/components/navigation/SiteHeader';
 import { SiteFooter } from '@/components/navigation/SiteFooter';
 import { useReservations } from '@/lib/hooks';
-import { updateReservationStatus, saveReservation } from '@/lib/data-store';
+import { saveReservation } from '@/lib/data-store';
 import { BookingReservation } from '@/data/seedReservations';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function MyBookingsPage() {
   const { language, t } = useLanguage();
-  const { reservations, loaded } = useReservations();
+  const { reservations } = useReservations();
   const [searchId, setSearchId] = useState('');
   const [rescheduleTarget, setRescheduleTarget] = useState<BookingReservation | null>(null);
-  const [newDate, setNewDate] = useState('Nov 25, 2024');
+  const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('02:00 PM');
+  const [isRescheduling, setIsRescheduling] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!rescheduleTarget) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setRescheduleTarget(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rescheduleTarget]);
+
+  const getStatusLabel = (status: BookingReservation['status']) => {
+    switch (status) {
+      case 'confirmed':
+        return t('portal.statusConfirmed');
+      case 'pending':
+        return t('portal.statusPending');
+      case 'completed':
+        return t('portal.statusCompleted');
+      case 'cancelled':
+        return t('portal.statusCancelled');
+    }
+  };
+
+  const openReschedule = (res: BookingReservation) => {
+    setRescheduleTarget(res);
+    setNewDate(
+      res.scheduledDate && res.scheduledDate !== 'Flexible Kickoff'
+        ? res.scheduledDate
+        : new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(
+            new Date(Date.now() + 2 * 86400_000)
+          )
+    );
+    setNewTime(
+      res.scheduledTime && res.scheduledTime !== 'To be scheduled' ? res.scheduledTime : '11:00 AM'
+    );
+    setRescheduleError(null);
+  };
 
   const filteredReservations = reservations.filter((r) => {
     if (!searchId.trim()) return true;
@@ -30,19 +69,36 @@ export default function MyBookingsPage() {
   const activeReservations = filteredReservations.filter((r) => r.status === 'confirmed' || r.status === 'pending');
   const pastReservations = filteredReservations.filter((r) => r.status === 'completed' || r.status === 'cancelled');
 
-  const handleReschedule = () => {
+  const handleReschedule = async () => {
     if (!rescheduleTarget) return;
-    saveReservation({
-      ...rescheduleTarget,
-      scheduledDate: newDate,
-      scheduledTime: newTime,
-    });
-    setActionNotice(
-      language === 'ar'
-        ? `تم تسجيل إعادة الجدولة بنجاح للحجز ${rescheduleTarget.id} إلى ${newDate} @ ${newTime}. تم التزامن مع Supabase.`
-        : `Reschedule successfully recorded for ${rescheduleTarget.id} to ${newDate} @ ${newTime}. Synced with Supabase.`
-    );
-    setRescheduleTarget(null);
+    if (!newDate.trim() || !newTime.trim()) {
+      setRescheduleError(
+        language === 'ar' ? 'يرجى إدخال التاريخ والوقت الجديدين.' : 'Please enter both a target date and time slot.'
+      );
+      return;
+    }
+
+    setIsRescheduling(true);
+    setRescheduleError(null);
+    try {
+      await saveReservation({
+        ...rescheduleTarget,
+        scheduledDate: newDate.trim(),
+        scheduledTime: newTime.trim(),
+      });
+      setActionNotice(
+        language === 'ar'
+          ? `تم تسجيل إعادة الجدولة بنجاح للحجز ${rescheduleTarget.id} إلى ${newDate.trim()} @ ${newTime.trim()}.`
+          : `Reschedule successfully recorded for ${rescheduleTarget.id} to ${newDate.trim()} @ ${newTime.trim()}.`
+      );
+      setRescheduleTarget(null);
+    } catch (err: any) {
+      setRescheduleError(
+        err?.message || (language === 'ar' ? 'تعذر حفظ الموعد الجديد.' : 'Failed to save rescheduled time.')
+      );
+    } finally {
+      setIsRescheduling(false);
+    }
   };
 
   return (
@@ -81,15 +137,19 @@ export default function MyBookingsPage() {
             transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-md mx-auto w-full relative"
           >
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">
+            <label htmlFor="bookings-search-input" className="sr-only">
+              {t('portal.searchPlaceholder')}
+            </label>
+            <span className="material-symbols-outlined absolute start-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg" aria-hidden="true">
               search
             </span>
             <input
+              id="bookings-search-input"
               type="text"
               placeholder={t('portal.searchPlaceholder')}
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 rounded-2xl bg-surface-container-low/40 backdrop-blur-2xl border border-white/20 dark:border-white/[0.08] text-xs text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
+              className="w-full ps-10 pe-4 py-3 rounded-2xl bg-surface-container-low/40 backdrop-blur-2xl border border-white/20 dark:border-white/[0.08] text-xs text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
             />
           </motion.div>
 
@@ -124,7 +184,10 @@ export default function MyBookingsPage() {
                     <div className="flex flex-col gap-4">
                       {/* Top Row */}
                       <div className="flex items-center justify-between">
-                        <span className="px-3 py-1 rounded-full bg-white/40 dark:bg-surface-container-high border border-primary/30 text-primary font-mono text-xs font-bold">
+                        <span
+                          dir="ltr"
+                          className="px-3 py-1 rounded-full bg-white/40 dark:bg-surface-container-high border border-primary/30 text-primary font-mono text-xs font-bold"
+                        >
                           {res.id}
                         </span>
                         <span
@@ -134,7 +197,7 @@ export default function MyBookingsPage() {
                               : 'bg-primary/20 text-primary border border-primary/30'
                           }`}
                         >
-                          {res.status}
+                          {getStatusLabel(res.status)}
                         </span>
                       </div>
 
@@ -177,8 +240,9 @@ export default function MyBookingsPage() {
                       </a>
 
                       <button
-                        onClick={() => setRescheduleTarget(res)}
-                        className="px-3.5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold transition-all"
+                        type="button"
+                        onClick={() => openReschedule(res)}
+                        className="px-3.5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {t('portal.reschedule')}
                       </button>
@@ -254,12 +318,15 @@ export default function MyBookingsPage() {
             />
 
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="reschedule-modal-title"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               className="relative w-full max-w-md rounded-3xl bg-surface-container-low/95 border border-primary/40 p-6 sm:p-8 shadow-2xl z-10 flex flex-col gap-4"
             >
-              <h3 className="font-display-xl text-lg font-bold text-on-surface">
+              <h3 id="reschedule-modal-title" className="font-display-xl text-lg font-bold text-on-surface">
                 {language === 'ar' ? `إعادة جدولة الجلسة ${rescheduleTarget.id}` : `Reschedule Session ${rescheduleTarget.id}`}
               </h3>
               <p className="text-xs text-on-surface-variant">
@@ -270,39 +337,53 @@ export default function MyBookingsPage() {
 
               <div className="flex flex-col gap-3 pt-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">
+                  <label htmlFor="reschedule-date" className="text-xs font-semibold text-on-surface">
                     {language === 'ar' ? 'التاريخ المطلوب' : 'Target Date'}
                   </label>
                   <input
+                    id="reschedule-date"
                     type="text"
                     value={newDate}
                     onChange={(e) => setNewDate(e.target.value)}
-                    className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-xs text-on-surface"
+                    className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">
+                  <label htmlFor="reschedule-time" className="text-xs font-semibold text-on-surface">
                     {language === 'ar' ? 'الوقت المطلوب' : 'Target Time Slot'}
                   </label>
                   <input
+                    id="reschedule-time"
                     type="text"
+                    dir="ltr"
                     value={newTime}
                     onChange={(e) => setNewTime(e.target.value)}
-                    className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-xs text-on-surface"
+                    className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
+              {rescheduleError && (
+                <div role="alert" className="px-3.5 py-2 rounded-xl bg-error/15 border border-error/40 text-error text-xs font-semibold">
+                  {rescheduleError}
+                </div>
+              )}
+
               <div className="flex items-center gap-3 pt-4 border-t border-surface-container-high">
                 <button
+                  type="button"
+                  disabled={isRescheduling}
                   onClick={handleReschedule}
-                  className="flex-1 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-semibold text-xs hover:bg-primary hover:text-on-primary shadow-md"
+                  className="flex-1 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-semibold text-xs hover:bg-primary hover:text-on-primary shadow-md disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  {language === 'ar' ? 'تأكيد إعادة الجدولة' : 'Submit Reschedule'}
+                  {isRescheduling
+                    ? t('book.submitting')
+                    : language === 'ar' ? 'تأكيد إعادة الجدولة' : 'Submit Reschedule'}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setRescheduleTarget(null)}
-                  className="px-4 py-2.5 rounded-xl bg-surface-container-high text-xs text-on-surface-variant"
+                  className="px-4 py-2.5 rounded-xl bg-surface-container-high text-xs text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {t('reviewsPage.cancel')}
                 </button>

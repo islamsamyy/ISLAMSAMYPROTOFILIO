@@ -820,6 +820,7 @@ export function mapReservationRowToItem(row: any): BookingReservation {
   return {
     id: row.id,
     type: row.type,
+    packageId: row.package_id || undefined,
     clientName: row.client_name,
     clientEmail: row.client_email,
     company: row.company || '',
@@ -839,7 +840,7 @@ export function mapReservationItemToRow(r: BookingReservation) {
   return {
     id: r.id,
     type: r.type,
-    package_id: r.type === 'package' ? 'pkg-lakehouse-build' : null,
+    package_id: r.type === 'package' ? (r.packageId || null) : null,
     client_name: r.clientName,
     client_email: r.clientEmail,
     company: r.company || '',
@@ -886,6 +887,8 @@ export async function fetchReservationsFromSupabase(): Promise<BookingReservatio
 }
 
 export async function saveReservation(reservation: BookingReservation) {
+  await apiMutate('reservations', 'upsert', mapReservationItemToRow(reservation));
+
   const list = getStoredReservations();
   const index = list.findIndex(r => r.id === reservation.id);
   if (index > -1) {
@@ -894,8 +897,6 @@ export async function saveReservation(reservation: BookingReservation) {
     list.unshift(reservation);
   }
   setStoredReservations(list);
-
-  await apiMutate('reservations', 'upsert', mapReservationItemToRow(reservation));
   notifyCrossTab('reservations');
 }
 

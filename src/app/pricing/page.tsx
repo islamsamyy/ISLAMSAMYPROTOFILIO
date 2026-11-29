@@ -123,11 +123,17 @@ export default function PricingPage() {
             </p>
 
             {/* Interactive Billing Mode Toggle */}
-            <div className="mt-8 inline-flex items-center p-1 rounded-full bg-surface-container-low/85 dark:bg-surface-container-low/60 backdrop-blur-xl border border-outline-variant/30 dark:border-white/[0.08] shadow-sm">
+            <div
+              role="tablist"
+              aria-label={language === 'ar' ? 'نظام التسعير' : 'Billing Mode'}
+              className="mt-8 inline-flex items-center p-1 rounded-full bg-surface-container-low/85 dark:bg-surface-container-low/60 backdrop-blur-xl border border-outline-variant/30 dark:border-white/[0.08] shadow-sm"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={billingCycle === 'milestone'}
                 onClick={() => setBillingCycle('milestone')}
-                className={`px-5 py-2.5 rounded-full font-label-md text-xs sm:text-sm font-semibold transition-all duration-300 ${
+                className={`px-5 py-2.5 rounded-full font-label-md text-xs sm:text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   billingCycle === 'milestone'
                     ? 'bg-primary text-on-primary shadow-sm font-bold'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -137,8 +143,10 @@ export default function PricingPage() {
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={billingCycle === 'retainer'}
                 onClick={() => setBillingCycle('retainer')}
-                className={`px-5 py-2.5 rounded-full font-label-md text-xs sm:text-sm font-semibold transition-all duration-300 flex items-center gap-1.5 ${
+                className={`px-5 py-2.5 rounded-full font-label-md text-xs sm:text-sm font-semibold transition-all duration-300 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   billingCycle === 'retainer'
                     ? 'bg-secondary text-on-secondary shadow-sm font-bold'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -308,8 +316,8 @@ export default function PricingPage() {
 
                     <div className="pt-4 border-t border-surface-container-high/60">
                       <Link
-                        href={`/book?package=${pkg.id}`}
-                        className={`w-full py-3.5 px-5 rounded-2xl text-center font-nexa text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 ${
+                        href={`/book?package=${pkg.id}&billing=${billingCycle}`}
+                        className={`w-full py-3.5 px-5 rounded-2xl text-center font-nexa text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           isPopular
                             ? 'bg-primary text-on-primary shadow-sm hover:shadow-md hover:scale-[1.02]'
                             : 'bg-surface-container-high hover:bg-primary hover:text-on-primary text-on-surface border border-outline-variant hover:border-primary'
@@ -322,7 +330,7 @@ export default function PricingPage() {
                             ? t('pricing.deployCta', 'Deploy Enterprise Architecture')
                             : `${t('pricing.bookCta', 'Book')} ${name}`}
                         </span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
@@ -397,10 +405,10 @@ export default function PricingPage() {
 
             <div className="flex flex-col gap-3 shrink-0 lg:max-w-xs w-full">
               <Link
-                href="/book"
-                className="w-full py-4 px-6 rounded-2xl bg-primary text-on-primary font-nexa text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-primary/90 transition-all shadow-sm hover:shadow-md text-center flex items-center justify-center gap-2 hover:scale-105"
+                href="/book?mode=consultation"
+                className="w-full py-4 px-6 rounded-2xl bg-primary text-on-primary font-nexa text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-primary/90 transition-all shadow-sm hover:shadow-md text-center flex items-center justify-center gap-2 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Calendar className="w-4 h-4" />
+                <Calendar className="w-4 h-4" aria-hidden="true" />
                 <span>{language === 'ar' ? 'احجز استشارة الآن ←' : 'Schedule Consultation →'}</span>
               </Link>
               <span className="text-[11px] text-center text-on-surface-variant font-mono">
@@ -470,11 +478,14 @@ export default function PricingPage() {
                 <div key={idx} className="py-4">
                   <button
                     type="button"
+                    aria-expanded={openFaqIndex === idx}
+                    aria-controls={`faq-answer-${idx}`}
                     onClick={() => toggleFaq(idx)}
-                    className={`w-full flex items-center justify-between gap-4 font-nexa text-base sm:text-lg font-bold text-on-surface hover:text-primary transition-colors py-2 ${language === 'ar' ? 'text-right' : 'text-left'}`}
+                    className={`w-full flex items-center justify-between gap-4 font-nexa text-base sm:text-lg font-bold text-on-surface hover:text-primary transition-colors py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg ${language === 'ar' ? 'text-right' : 'text-left'}`}
                   >
                     <span>{faq.question}</span>
                     <ChevronDown
+                      aria-hidden="true"
                       className={`w-5 h-5 text-secondary shrink-0 transition-transform duration-200 ${
                         openFaqIndex === idx ? 'rotate-180 text-primary' : ''
                       }`}
@@ -484,6 +495,7 @@ export default function PricingPage() {
                   <AnimatePresence>
                     {openFaqIndex === idx && (
                       <motion.div
+                        id={`faq-answer-${idx}`}
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
