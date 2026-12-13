@@ -94,6 +94,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    google: "M52bOWFyFuTsir0Ng3PnMicJa16tq9MPG_V55x_1Uv0",
+  },
   icons: {
     icon: "/images/250LOGO.png",
     apple: "/images/250LOGO.png",
