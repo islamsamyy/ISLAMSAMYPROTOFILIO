@@ -387,5 +387,249 @@ Commercial ERP behemoths often cost hundreds of thousands of dollars, demand pai
 - **توفير سنوي قدره 18,500 دولار:** إيقاف طلبات المواد الطارئة واكتشاف الهدر غير المسجل.`,
     tags: ['Custom ERP', 'PostgreSQL', 'Next.js 15', 'Full-Stack Web', 'Manufacturing', 'BI'],
     featured: true
+  },
+  {
+    id: 'art-n8n-rag-company-brain',
+    slug: 'n8n-rag-company-brain-supabase-postgres',
+    title: 'How to Build a Production RAG Company Brain with n8n, Supabase pgvector & PostgreSQL',
+    title_ar: 'كيفية بناء عقل رقمي للشركة (RAG) باستخدام n8n وSupabase pgvector وPostgreSQL',
+    category: 'Machine Learning',
+    readTime: '9 min read',
+    date: 'Dec 2026',
+    author: 'Islam Samy',
+    excerpt: 'Learn how to build a private RAG company brain using n8n, Google Drive, Supabase pgvector, and PostgreSQL memory with OpenAI or local Ollama.',
+    excerpt_ar: 'بناء مساعد معرفي خاص للشركة باستخدام n8n وGoogle Drive وSupabase pgvector وذاكرة PostgreSQL مع OpenAI أو نماذج Ollama المحلية.',
+    content: `## Why Most Internal AI Chatbots Fail in Production
+
+Many teams start building an internal AI assistant by uploading a few PDFs into a hosted chat tool. Within two weeks, the system breaks down for three predictable reasons:
+
+1. **Stale knowledge:** Policies, pricing sheets, and SOPs change in Google Drive, but nobody re-uploads them to the chatbot.
+2. **No persistent conversation memory:** Every follow-up question resets context, forcing employees to repeat background details.
+3. **Vendor lock-in and data privacy friction:** Sensitive internal documents are sent to third-party SaaS tools with rigid per-seat pricing.
+
+A production **Retrieval-Augmented Generation (RAG)** system solves this by separating **document storage**, **vector retrieval**, **conversation memory**, and **LLM orchestration**. In the open-source Nexalytix Company Brain architecture, this entire pipeline runs on **n8n**, **Supabase pgvector**, and **PostgreSQL**.
+
+---
+
+## Step-by-Step n8n Workflow Breakdown
+
+### 1. Automated Document Sync & Chunking Strategy
+Instead of manual uploads, an n8n trigger watches a designated Google Drive folder for created or modified files:
+
+- **Supported formats:** PDFs, Google Docs, Markdown, and plain text files.
+- **Text extraction & splitting:** Documents are parsed and split into overlapping chunks (800–1,000 tokens with 150–200 token overlap) so headings and surrounding context stay intact.
+- **Metadata tagging:** Each chunk stores \`file_id\`, \`file_name\`, \`updated_at\`, and \`department\` metadata. When a file is updated, old vectors matching that \`file_id\` are replaced so the assistant never cites outdated policies.
+
+### 2. Vector Search Configuration in Supabase (\`pgvector\`)
+Supabase provides managed PostgreSQL with the \`pgvector\` extension enabled out of the box. Rather than paying for a separate vector database, your embeddings live alongside your operational tables:
+
+- Store document chunks in a \`documents\` table with \`content\`, \`metadata\` (JSONB), and \`embedding\` (\`vector(1536)\` for OpenAI \`text-embedding-3-small\`, or matching dimensions for local embedding models).
+- Create an \`HNSW\` index on the \`embedding\` column for fast approximate nearest-neighbor retrieval.
+- Use metadata filters (for example, \`department = 'HR'\` or \`language = 'ar'\`) before similarity ranking to prevent cross-department noise.
+
+### 3. Persistent Chat Memory with PostgreSQL
+Stateless RAG retrieves chunks well, but fails on multi-turn follow-ups like *"Summarize the second point for a client email."* Connecting n8n's **Postgres Chat Memory** node keyed by \`session_id\` (such as Slack thread ID, WhatsApp number, or internal portal user ID) preserves turn-by-turn context across sessions without bloating the prompt.
+
+---
+
+## Choosing Between OpenAI and Self-Hosted Ollama
+
+One major advantage of orchestrating RAG in n8n is model portability. You can swap LLM providers without rebuilding your database:
+
+| Criteria | OpenAI API | Self-Hosted Ollama |
+| :--- | :--- | :--- |
+| **Data Residency** | Leaves infrastructure via API | 100% on-premise / private VPS |
+| **Arabic & Complex Reasoning** | Strong out of the box | Depends on model size (e.g., Llama 3 / Qwen) |
+| **Cost Structure** | Pay per token | Fixed GPU/VPS infrastructure cost |
+| **Best Fit** | Fast deployment, mixed Arabic/English | Strict compliance, predictable high volume |
+
+---
+
+## Frequently Asked Questions
+
+### How does the assistant avoid hallucinating answers not in our files?
+The n8n AI Agent system prompt instructs the model to answer strictly from retrieved Supabase \`pgvector\` chunks and cite the source document name. When similarity scores fall below a configured threshold, it responds that the information is not in the knowledge base.
+
+### Does this setup support Arabic and English company documents?
+Yes. Using multilingual embedding models alongside UTF-8 PostgreSQL storage allows teams to query Arabic SOPs, contracts, and English technical docs in the same knowledge base.
+
+### How long does it take to deploy a production RAG assistant?
+A core ingestion + retrieval + memory workflow can be deployed and tested on your private Supabase and n8n instance within 1 to 2 weeks, depending on document cleanup and access-control requirements.`,
+    content_ar: `## لماذا تفشل معظم روبوتات الدردشة الداخلية في بيئة الإنتاج؟
+
+تبدأ العديد من الشركات ببناء مساعد ذكاء اصطناعي داخلي عبر رفع بعض ملفات PDF إلى أداة دردشة سحابية جاهزة، لكن النظام ينهار خلال أسبوعين لثلاثة أسباب متكررة:
+1. **تقادم المعرفة:** تتغير السياسات وقوائم الأسعار في Google Drive دون إعادة رفعها للمساعد.
+2. **انعدام الذاكرة المستمرة:** كل سؤال جديد يبدأ من الصفر دون تذكر سياق المحادثة السابقة.
+3. **الاعتماد على منصات مغلقة وخصوصية البيانات:** إرسال ملفات داخلية حساسة لأدوات SaaS بتكلفة لكل مستخدم.
+
+نظام **RAG الإنتاجي** يحل هذه المشكلة بفصل تخزين المستندات، البحث المتجهي، ذاكرة المحادثة، وأوركسترا نماذج اللغة باستخدام **n8n** و**Supabase pgvector** و**PostgreSQL**.
+
+---
+
+## تفاصيل سير العمل خطوة بخطوة
+
+### 1. المزامنة التلقائية وتقطيع النصوص (Chunking)
+بدلاً من الرفع اليدوي، يراقب مشغّل n8n مجلد Google Drive المحدد لأي ملف جديد أو معدّل (PDF، Google Docs، Markdown)، ويقسمه إلى مقاطع متداخلة (800–1000 توكن) مع حفظ \`file_id\` و\`department\` لاستبدال المتجهات القديمة تلقائياً عند تحديث أي ملف.
+
+### 2. البحث المتجهي في Supabase (\`pgvector\`)
+تعيش المتجهات داخل نفس قاعدة بيانات PostgreSQL مع فهرس \`HNSW\` للبحث السريع وفلترة البيانات الوصفية (\`department\` أو \`language\`) لمنع تداخل معلومات الأقسام.
+
+### 3. ذاكرة محادثة دائمة عبر PostgreSQL
+ربط عقدة **Postgres Chat Memory** بمعرف الجلسة (\`session_id\`) يحفظ سياق الأسئلة المتتابعة عبر واتساب أو سلاك أو البوابة الداخلية.
+
+| المعيار | OpenAI API | Ollama المستضاف ذاتياً |
+| :--- | :--- | :--- |
+| **خصوصية البيانات** | يغادر الخادم عبر API | 100% داخل خادمك الخاص |
+| **دعم العربية والاستدلال** | قوي ومباشر | يعتمد على حجم النموذج (Llama 3 / Qwen) |
+| **التكلفة** | حسب الاستهلاك (Pay per token) | تكلفة خادم/GPU ثابتة |`,
+    tags: ['n8n', 'RAG', 'Supabase', 'pgvector', 'PostgreSQL', 'AI Agents', 'Ollama'],
+    featured: false
+  },
+  {
+    id: 'art-n8n-apify-b2b-lead-gen',
+    slug: 'n8n-apify-b2b-lead-generation-automation',
+    title: 'Automating B2B Lead Generation: n8n + Apify + Google Maps to 1,000+ Structured Leads',
+    title_ar: 'أتمتة توليد العملاء المحتملين (B2B): استخراج أكثر من 1,000 عميل عبر n8n وApify وخرائط جوجل',
+    category: 'Architecture',
+    readTime: '7 min read',
+    date: 'Dec 2026',
+    author: 'Islam Samy',
+    excerpt: 'Automate B2B prospect research using Telegram, n8n, Apify Google Maps scraper, and Google Sheets to collect 1,000+ clean structured leads.',
+    excerpt_ar: 'أتمتة البحث عن عملاء B2B باستخدام تيليجرام وn8n وApify وخرائط جوجل وجداول Google Sheets لجمع أكثر من 1,000 عميل محتمل منظم.',
+    content: `## The Manual B2B Research Bottleneck
+
+For export-focused manufacturers, distributors, and B2B agencies, building a qualified prospect list from Google Maps is painfully repetitive. Sales teams spend hours searching city by city, opening business listings, copying phone numbers, checking whether a website exists, and pasting rows into spreadsheets.
+
+In a production deployment for an Egyptian garment exporter needing verified regional buyers and retail chains quickly without hiring a dedicated research team, automating the workflow turned a multi-day manual chore into a repeatable, on-demand pipeline.
+
+---
+
+## End-to-End Architecture
+
+### 1. On-Demand Trigger via Telegram
+Instead of requiring sales reps to open n8n or configure scrapers, the workflow starts from a simple Telegram message containing the target business category and location (for example: *"Apparel wholesalers in Riyadh"*). n8n parses the message, logs the job in a tracking sheet, and launches the extraction run.
+
+### 2. Controlled Extraction with Apify
+n8n calls the **Apify Google Maps Scraper** API with strict parameters:
+- **Search query & location:** Prevents broad, irrelevant results.
+- **Result cap per run:** Keeps Apify compute usage predictable.
+- **Polling / webhook completion:** n8n waits for the Apify dataset to finish before pulling the raw JSON items.
+
+### 3. Data Cleaning & Deduplication Rules
+Raw map data is noisy. Before writing to the final outreach sheet, an n8n transformation step enforces clean schema rules:
+- **Phone normalization:** Strips spacing inconsistencies and flags missing phone numbers.
+- **Website & social extraction:** Separates valid company domains from social-only links.
+- **Deduplication:** Checks existing rows in Google Sheets by \`place_id\` or normalized phone number so repeat runs never create duplicate outreach records.
+- **Qualification tags:** Adds rating, review count, and category columns so reps can prioritize established businesses first.
+
+---
+
+## Verified Outcome & Reusability
+
+In production testing for the garment-export use case, this exact workflow collected **1,000+ structured B2B leads in under two hours**, complete with instant Telegram completion alerts. Because the pipeline is modular, the same pattern works for real estate brokerages, medical suppliers, hospitality vendors, logistics, and industrial buyers.
+
+---
+
+## Frequently Asked Questions
+
+### How much does Apify cost for 1,000 Google Maps leads?
+Apify charges based on compute units and actor pricing, typically costing only a few dollars per thousand listings depending on whether you extract reviews or contact enrichment. Setting a per-run cap in n8n prevents unexpected spend.
+
+### Can the output go directly into HubSpot, Pipedrive, or Supabase instead of Google Sheets?
+Yes. Google Sheets is ideal for fast team review, but the final n8n node can easily upsert cleaned records into Supabase, PostgreSQL, Airtable, or any CRM with a REST API.
+
+### How do you avoid scraping the same businesses twice?
+Every Google Maps listing has a unique \`place_id\`. Storing \`place_id\` in your destination sheet or database lets n8n skip previously collected businesses automatically.`,
+    content_ar: `## عنق الزجاجة في البحث اليدوي عن عملاء B2B
+
+بالنسبة للمصانع المصدرة والموزعين وشركات B2B، يستهلك بناء قوائم العملاء من خرائط جوجل ساعات طويلة من البحث المتكرر ونسخ الأرقام والمواقع يدوياً. من خلال أتمتة المسار عبر **Telegram + n8n + Apify + Google Sheets**، تحول هذا العمل متعدد الأيام إلى مسار آلي يعمل عند الطلب.
+
+---
+
+## كيف يعمل المسار من البداية للنهاية؟
+
+1. **التشغيل الفوري عبر تيليجرام:** يرسل مسؤول المبيعات رسالة تحتوي على النشاط والمدينة (مثلاً: *"تجار جملة ملابس في الرياض"*).
+2. **الاستخراج المنضبط عبر Apify:** يستدعي n8n واجهة **Apify Google Maps Scraper** بحد أقصى محدد للنتائج للتحكم الكامل في التكلفة.
+3. **تنظيف البيانات ومنع التكرار:** توحيد صيغ الهواتف، فصل المواقع الرسمية عن روابط السوشيال ميديا، ومنع التكرار باستخدام معرف \`place_id\` الفريد لكل منشأة.
+
+### النتيجة الفعلية
+جمع أكثر من **1,000 عميل B2B منظم** في أقل من ساعتين مع إشعار فوري بالاكتمال عبر تيليجرام، مع إمكانية ربط المخرجات مباشرة بـ Supabase أو HubSpot أو أنظمة المتابعة عبر واتساب.`,
+    tags: ['n8n', 'Apify', 'Google Maps', 'Lead Generation', 'Automation', 'Google Sheets', 'Telegram'],
+    featured: false
+  },
+  {
+    id: 'art-custom-erp-vs-odoo-egypt-saudi',
+    slug: 'custom-erp-vs-odoo-manufacturing-egypt-saudi',
+    title: 'Custom ERP vs. Off-the-Shelf (Odoo/SAP) for Egyptian & Saudi Factories: A Cost & Fit Guide',
+    title_ar: 'نظام ERP مخصص أم Odoo وSAP للمصانع في مصر والسعودية؟ دليل التكلفة والملاءمة',
+    category: 'Architecture',
+    readTime: '8 min read',
+    date: 'Dec 2026',
+    author: 'Islam Samy',
+    excerpt: 'Compare Odoo and SAP against modular custom Next.js and PostgreSQL ERPs for factories needing custom BOM, waste tracking, and Arabic UX.',
+    excerpt_ar: 'مقارنة عملية بين Odoo وSAP وبين أنظمة ERP المعيارية المخصصة للمصانع التي تحتاج تتبع BOM والهدر الصناعي وتجربة عربية سريعة.',
+    content: `## Where Generic ERPs Break on the Factory Floor
+
+Most manufacturing companies in Egypt and Saudi Arabia start with Excel spreadsheets, outgrow them, and immediately look at Odoo or SAP. Off-the-shelf ERPs handle standard general-ledger accounting, basic purchasing, and generic warehouse stock well.
+
+However, factory operations rarely fit generic templates. Pain points consistently appear in four areas:
+
+1. **Industry-specific Bills of Materials (BOM) & Waste:** Garment factories track fabric rolls, dye lots, and cutting-room scrap; marble and granite factories track slab dimensions, diamond-wire wear, and block yield. Forcing these into generic product variants creates clunky workarounds.
+2. **Shop-floor UX & Bilingual Arabic Workflows:** Operators on the production floor need fast, mobile-friendly Arabic screens with minimal clicks—not 12-tab desktop forms.
+3. **Per-user licensing growth:** Adding 40 supervisors, warehouse clerks, and quality inspectors under per-seat SaaS pricing compounds annual costs.
+4. **Rigid customization upgrades:** Heavy custom modules inside a monolith ERP often break during major version upgrades.
+
+---
+
+## Side-by-Side Comparison: Off-the-Shelf vs. Modular Custom ERP
+
+| Decision Factor | Off-the-Shelf (Odoo / SAP) | Modular Custom ERP (Next.js + PostgreSQL) |
+| :--- | :--- | :--- |
+| **Standard Accounting & Compliance** | Built-in modules (e.g., ZATCA e-invoicing plugins) | Built or integrated via API as needed |
+| **Shop-Floor & BOM Fit** | Requires paid customization or process compromises | Engineered around your exact production stages |
+| **User Licensing** | Per-user / per-app recurring fees | Unlimited internal users; pay only for hosting |
+| **Arabic RTL & Mobile UX** | Varies by theme/module | Native bilingual RTL/LTR designed for operators |
+| **IP & Data Ownership** | Vendor-locked or module-dependent | 100% owned codebase and PostgreSQL database |
+| **Best Fit** | Standard trading, retail, or uniform assembly | Specialized factories (textiles, stone, custom lines) |
+
+---
+
+## Architecture of a Modular Factory ERP
+
+When building a custom manufacturing system, the goal is **not** to reinvent every back-office tool on day one. Instead, you build modularly around the highest-friction bottlenecks:
+
+- **Multi-Level BOM & Production Orders:** Link raw materials (fabric rolls, trims, or raw blocks) directly to work orders and finished SKUs.
+- **Inventory & Lot Traceability:** Track stock movements by warehouse, batch, and supplier with real-time low-stock alerts.
+- **Quality Control Checkpoints:** Record defect reasons at each production stage rather than only at final packing.
+- **Role-Based Access Control (RBAC):** Enforce strict approval workflows between purchasing, warehouse, production, and finance using PostgreSQL Row-Level Security.
+
+---
+
+## Frequently Asked Questions
+
+### Can we migrate from Excel without stopping factory operations?
+Yes. A phased rollout starts by importing clean master data (SKUs, BOMs, suppliers) into PostgreSQL and running one production line or warehouse in parallel before retiring legacy spreadsheets.
+
+### How long does it take to launch the first custom ERP module?
+A focused MVP covering inventory, BOMs, and production tracking typically launches within 4 to 6 weeks, followed by iterative modules for quality, costing, and executive Power BI dashboards.
+
+### Can a custom ERP connect to Power BI or n8n?
+Yes. Because the system runs on standard PostgreSQL, Power BI connects directly for live margin and OEE reporting, while n8n can trigger automated WhatsApp or email alerts on low stock or delayed orders.`,
+    content_ar: `## أين تتعثر أنظمة ERP الجاهزة داخل صالات المصانع؟
+
+تبدأ معظم المصانع في مصر والسعودية بملفات إكسيل، وعندما تكبر تتجه فوراً إلى Odoo أو SAP. الأنظمة الجاهزة ممتازة في المحاسبة العامة والمشتريات القياسية، لكنها تواجه 4 تحديات حقيقية داخل المصنع:
+1. **قوائم المواد والهدر المتخصص (BOM & Scrap):** مصانع النسيج تتابع أوزان الأثواب والصباغة، ومصانع الرخام تتابع أبعاد البلوكات وتآكل السلك الماسي.
+2. **تجربة المشغل باللغة العربية (RTL):** عامل الإنتاج يحتاج شاشة سريعة وبسيطة على الموبايل أو التابلت، لا نماذج مكتبية معقدة.
+3. **تضخم تكلفة التراخيص لكل مستخدم:** إضافة 40 مشرفاً وأمين مخزن وفاحص جودة يرفع الفاتورة السنوية باستمرار.
+4. **صعوبة التحديثات مع التخصيص الثقيل:** التعديلات البرمجية الكثيرة داخل الأنظمة الجاهزة تنكسر غالباً عند الترقية.
+
+| معيار المقارنة | الأنظمة الجاهزة (Odoo / SAP) | نظام ERP معياري مخصص |
+| :--- | :--- | :--- |
+| **ملاءمة صالة الإنتاج** | يتطلب تخصيصاً مكلفاً أو تنازلات في التشغيل | مصمم بدقة على مراحل إنتاج مصنعك |
+| **تراخيص المستخدمين** | رسوم متكررة لكل مستخدم وتطبيق | عدد مستخدمين غير محدود داخل المصنع |
+| **الواجهة العربية (RTL)** | تختلف حسب القالب والموديول | عربية أصلية وسريعة للمشغلين |
+| **ملكية الكود والبيانات** | مرتبط بالمنصة أو المورد | ملكية كاملة 100% للكود وقاعدة البيانات |`,
+    tags: ['Custom ERP', 'Odoo', 'Manufacturing', 'Next.js', 'PostgreSQL', 'Egypt', 'Saudi Arabia'],
+    featured: false
   }
 ];

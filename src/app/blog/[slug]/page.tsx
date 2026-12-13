@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase/client';
 import { BlogPostClient } from '@/components/blog/BlogPostClient';
 
 export const revalidate = 60;
+export const dynamicParams = true;
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.islamsamy.com').replace(/\/$/, '');
 
@@ -23,14 +24,66 @@ function buildSafeMetaDescription(raw: string, maxLen = 155): string {
   return `${trimmed.replace(/[.,;:\-–—]+$/, '')}.`;
 }
 
+async function getArticleBySlug(rawSlug: string) {
+  const decodedSlug = decodeURIComponent(rawSlug);
+  let article: any = null;
+
+  try {
+    const { data: bySlug } = await (supabase.from('articles') as any)
+      .select('*')
+      .eq('slug', decodedSlug)
+      .maybeSingle();
+
+    const row =
+      bySlug ||
+      (
+        await (supabase.from('articles') as any)
+          .select('*')
+          .eq('id', decodedSlug)
+          .maybeSingle()
+      ).data;
+
+    if (row) {
+      article = {
+        id: row.id,
+        slug: row.slug || decodedSlug,
+        title: row.title || '',
+        title_ar: row.title_ar || '',
+        category: row.category || 'Architecture',
+        readTime: row.read_time || '6 min read',
+        date: row.date || '',
+        author: row.author || 'Islam Samy',
+        excerpt: row.excerpt || '',
+        excerpt_ar: row.excerpt_ar || '',
+        content: row.content || '',
+        content_ar: row.content_ar || '',
+        tags: Array.isArray(row.tags) ? row.tags : [],
+        featured: Boolean(row.featured),
+      };
+    }
+  } catch {
+    // Fallback to seed below
+  }
+
+  const seed = initialArticles.find((a) => a.slug === decodedSlug || a.id === decodedSlug);
+  if (!article && seed) {
+    article = seed;
+  } else if (article && seed) {
+    article.title_ar = article.title_ar || seed.title_ar;
+    article.excerpt_ar = article.excerpt_ar || seed.excerpt_ar;
+    article.content_ar = article.content_ar || seed.content_ar;
+  }
+
+  return article;
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const decodedSlug = decodeURIComponent(slug);
-  const article = initialArticles.find((a) => a.slug === decodedSlug || a.id === decodedSlug);
+  const article = await getArticleBySlug(slug);
   if (!article) {
     return {
       title: 'Engineering Article & Proposal',
@@ -44,7 +97,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    keywords: [...article.tags, article.category, 'Islam Samy', 'Operations Research', 'ERP'],
+    keywords: [...(Array.isArray(article.tags) ? article.tags : []), article.category, 'Islam Samy', 'Operations Research', 'ERP'],
     alternates: {
       canonical: canonicalUrl,
     },
@@ -75,46 +128,7 @@ interface PageProps {
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-
-  let article: any = null;
-  const decodedSlug = decodeURIComponent(slug);
-  try {
-    const { data } = await (supabase.from('articles') as any)
-      .select('*')
-      .or(`slug.eq.${decodedSlug},id.eq.${decodedSlug}`)
-      .maybeSingle();
-
-    if (data) {
-      const row = data as any;
-      article = {
-        id: row.id,
-        slug: row.slug,
-        title: row.title,
-        title_ar: row.title_ar,
-        category: row.category,
-        readTime: row.read_time,
-        date: row.date,
-        author: row.author || 'Islam Samy',
-        excerpt: row.excerpt,
-        excerpt_ar: row.excerpt_ar,
-        content: row.content,
-        content_ar: row.content_ar,
-        tags: row.tags || [],
-        featured: Boolean(row.featured),
-      };
-    }
-  } catch {
-    // Fallback below
-  }
-
-  const seed = initialArticles.find((a) => a.slug === decodedSlug || a.id === decodedSlug);
-  if (!article && seed) {
-    article = seed;
-  } else if (article && seed) {
-    article.title_ar = article.title_ar || seed.title_ar;
-    article.excerpt_ar = article.excerpt_ar || seed.excerpt_ar;
-    article.content_ar = article.content_ar || seed.content_ar;
-  }
+  const article = await getArticleBySlug(slug);
 
   if (!article) {
     notFound();
