@@ -29,7 +29,7 @@ import { GlobalBackgroundClient } from "@/components/canvas/GlobalBackgroundClie
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://iislamsamy.vercel.app";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.islamsamy.com").replace(/\/$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

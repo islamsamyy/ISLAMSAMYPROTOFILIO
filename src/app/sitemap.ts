@@ -4,7 +4,7 @@ import { initialArticles } from '@/data/seedArticles';
 import { supabase } from '@/lib/supabase/client';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://iislamsamy.vercel.app';
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.islamsamy.com').replace(/\/$/, '');
   const currentDate = new Date().toISOString();
 
   // Static routes

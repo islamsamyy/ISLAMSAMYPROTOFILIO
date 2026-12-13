@@ -27,7 +27,7 @@ import { TiltCard } from '@/components/ui/TiltCard';
 import { ProjectEstimatorSection } from '@/components/home/ProjectEstimatorSection';
 import { usePricing } from '@/lib/hooks';
 import { useLanguage } from '@/context/LanguageContext';
-import { PricingPackage, localizePackage } from '@/data/seedPricing';
+import { PricingPackage, localizePackage, SERVICE_RATE_CARD, MONTHLY_RETAINERS } from '@/data/seedPricing';
 
 const FAQS_EN = [
   {
@@ -339,6 +339,93 @@ export default function PricingPage() {
               );
             })}
           </div>
+
+          {/* Complete 3-Tier Service Rate Card */}
+          <section className="rounded-3xl bg-surface-container-low/85 dark:bg-[#131622]/90 border border-outline-variant/25 dark:border-white/[0.08] p-6 sm:p-8 shadow-lg">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 border-b border-outline-variant/20 pb-4">
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-primary font-bold">
+                  {language === 'ar' ? 'جدول الأسعار الكامل • 3 مستويات واضحة' : 'Transparent 3-Tier Rate Card'}
+                </span>
+                <h2 className="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface mt-1">
+                  {language === 'ar' ? 'أسعار كافة الخدمات (USD)' : 'Full Service Rate Card (USD)'}
+                </h2>
+                <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+                  {language === 'ar'
+                    ? 'جميع الباقات تتضمن 1–3 جولات تعديل مكتوبة بوضوح، مع جلسة اكتشاف إلزامية قبل تسعير أنظمة الـ ERP.'
+                    : 'Every tier is anchored on measurable outcomes with 1–3 stated revisions. Discovery call required before quoting ERP builds.'}
+                </p>
+              </div>
+              <Link
+                href="/book"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold uppercase tracking-wider shrink-0 hover:opacity-95 transition-all"
+              >
+                <span>{language === 'ar' ? 'احجز جلسة اكتشاف' : 'Book Discovery Call'}</span>
+                <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+              </Link>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-outline-variant/25 bg-surface-container-lowest/70">
+              <table className="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr className="bg-surface-container-high/70 border-b border-outline-variant/25">
+                    <th className="px-4 py-3 text-start font-bold text-on-surface">{language === 'ar' ? 'الخدمة' : 'Service'}</th>
+                    <th className="px-4 py-3 text-center font-bold text-on-surface-variant">Basic</th>
+                    <th className="px-4 py-3 text-center font-bold text-primary">Standard</th>
+                    <th className="px-4 py-3 text-center font-bold text-secondary">Premium</th>
+                    <th className="px-4 py-3 text-start font-bold text-on-surface-variant">{language === 'ar' ? 'ملاحظات' : 'Scope Notes'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant/20">
+                  {SERVICE_RATE_CARD.map((row) => (
+                    <tr key={row.service} className="hover:bg-surface-container-high/30 transition-colors">
+                      <td className="px-4 py-3 font-semibold text-on-surface whitespace-nowrap">
+                        {language === 'ar' ? row.serviceAr : row.service}
+                      </td>
+                      <td className="px-4 py-3 text-center font-mono text-on-surface-variant">{row.basic}</td>
+                      <td className="px-4 py-3 text-center font-mono font-bold text-primary bg-primary/5">{row.standard}</td>
+                      <td className="px-4 py-3 text-center font-mono font-semibold text-secondary">{row.premium}</td>
+                      <td className="px-4 py-3 text-xs text-on-surface-variant">{language === 'ar' ? row.noteAr : row.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Post-Project Monthly Care Retainers */}
+            <div className="mt-8 pt-6 border-t border-outline-variant/20">
+              <div className="mb-4">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-secondary font-bold">
+                  {language === 'ar' ? 'باقات الرعاية الشهرية (بعد تسليم المشروع)' : 'Post-Project Monthly Care Retainers'}
+                </span>
+                <h3 className="font-headline-sm text-lg sm:text-xl font-bold text-on-surface mt-0.5">
+                  {language === 'ar' ? 'استمرارية الأداء والمراقبة الشهرية' : 'Ongoing Monitoring, Tuning & Monthly Enhancements'}
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {MONTHLY_RETAINERS.map((ret) => (
+                  <div
+                    key={ret.id}
+                    className="p-4 sm:p-5 rounded-2xl bg-surface-container-lowest/80 dark:bg-[#171a26]/90 border border-outline-variant/25 hover:border-secondary/40 transition-all flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="font-bold text-sm text-on-surface">
+                          {language === 'ar' ? ret.nameAr : ret.name}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/30 font-mono text-xs font-bold">
+                          {ret.price}
+                        </span>
+                      </div>
+                      <p className="text-xs text-on-surface-variant leading-relaxed">
+                        {language === 'ar' ? ret.includesAr : ret.includes}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
 
           {/* INTERACTIVE SCOPE & ROI ESTIMATOR */}
           <ProjectEstimatorSection />

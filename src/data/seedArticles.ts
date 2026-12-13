@@ -25,9 +25,11 @@ export const initialArticles: ArticleItem[] = [
     readTime: '10 min read',
     date: 'Nov 2026',
     author: 'Islam Samy',
-    excerpt: 'How WireCut OS combines MES, a 28-channel PLC Telemetry Historian, and Operations Research modeling to cut diamond wire waste by 15%, recover lost uptime, and deliver 8–20x ROI.',
-    excerpt_ar: 'عرض فني ومالي متكامل لنظام WireCut OS المصمم لمناشير السلك الماسي متعدد الأسلاك: تطبيق بحوث العمليات، مراقبة 28 قناة حساس PLC، ضبط التكاليف، وتحقيق عائد استثماري يتراوح بين 8 إلى 20 ضعفاً.',
-    content: `## 1. Executive Summary: Why WireCut OS Instead of Generic Accounting or Dashboards?
+    excerpt: 'Explore the WireCut OS Operations Research ERP blueprint for multi-wire diamond saws: 28-channel PLC telemetry, unit costing, and modeled ROI models.',
+    excerpt_ar: 'عرض فني ومالي لنظام WireCut OS المصمم لمناشير السلك الماسي: تطبيق بحوث العمليات، مراقبة 28 قناة حساس PLC، ضبط التكاليف، ونماذج العائد الاستثماري.',
+    content: `> **Transparency Note (Architecture Blueprint & Modeled Benchmark):** Financial ROI figures (8x–20x), diamond wire savings (8%–15%), and uptime recovery (+10%–15%) below represent **modeled operational benchmarks** calculated for a standard multi-wire diamond saw producing 1,500–2,500 m²/month. Actual plant-specific figures are audited and calibrated during the 48-hour diagnostic baseline.
+
+## 1. Executive Summary: Why WireCut OS Instead of Generic Accounting or Dashboards?
 Most marble and granite factories rely on paper shift logs or fragmented Excel sheets that record what happened "after the fact"—leading to eroded profit margins through diamond wire waste, silent machine micro-stops, catastrophic breakdowns, and mispriced stone types.
 
 **WireCut OS** is an integrated industrial operations and analytics platform (**MES + PLC Telemetry Historian + Costing ERP**) engineered specifically for **Multi-Wire Diamond Saws**. Built on **Operations Research (OR)** methodologies, it transforms raw machine and operator telemetry into real-time operational and financial decisions that reduce variable costs and expand effective plant throughput.
@@ -107,7 +109,9 @@ Assuming a single multi-wire diamond saw operating 22 days/month at **1,500 – 
 3. **Weeks 3–4 (Operational Review):** Deliver the first bottleneck, downtime gap, and true stone-costing report to capture immediate savings.
 
 > **Free 48-Hour Diagnostic Offer:** Send the last 15 days of machine logs and receive a complimentary diagnostic report detailing lost downtime hours, active cutting efficiency %, and wire consumption variance before committing.`,
-    content_ar: `## 1. المقدمة التنفيذية: لماذا WireCut OS وليس مجرد برنامج حسابات أو داشبورد؟
+    content_ar: `> **ملاحظة شفافة (نموذج مرجعي وتقديرات قياسية — Modeled Benchmark):** أرقام العائد المالي (8–20 ضعفاً)، وتوفير السلك الماسي (8%–15%)، واستعادة ساعات التشغيل (+10%–15%) الواردة أدناه هي **نماذج قياسية محسوبة** لمنشار سلك ماسي يعمل بمعدل 1,500–2,500 متر مربع شهرياً، ويتم تدقيقها ومعايرتها على بيانات مصنعك الفعلية خلال التشخيص المجاني في 48 ساعة.
+
+## 1. المقدمة التنفيذية: لماذا WireCut OS وليس مجرد برنامج حسابات أو داشبورد؟
 أغلب المصانع تعتمد على تقارير ورقية أو ملفات إكسيل متفرقة تسجل ما حدث "بعد فوات الأوان"، مما يؤدي إلى تآكل هامش الربح في هدر السلك الماسي، والتوقفات الصامتة، والأعطال المفاجئة، وتسعير خاطئ لبعض أنواع الحجر.
 
 **WireCut OS** هو منصة تشغيل وتحليل إنتاج (**MES + PLC Telemetry Historian + Costing ERP**) مصممة خصيصاً لـ **مناشير السلك الماسي متعدد الأسلاك (Multi-Wire Diamond Saws)**، ومبنية على منهجية **بحوث العمليات (Operations Research — OR)** لتحويل بيانات الماكينة والمشغلين إلى قرارات تشغيلية ومالية تقلل التكلفة وترفع الطاقة الإنتاجية الفعلية للمصنع.
@@ -245,9 +249,11 @@ Assuming a single multi-wire diamond saw operating 22 days/month at **1,500 – 
     readTime: '8 min read',
     date: 'Nov 2024',
     author: 'Islam Samy',
-    excerpt: 'How we captured Change Data Capture streams from legacy Oracle/OPERA PMS systems into ClickHouse with sub-250ms latency across 14 hotel chains.',
-    excerpt_ar: 'كيف قمنا بالتقاط تدفقات تغيير البيانات (CDC) من أنظمة Oracle/OPERA PMS القديمة إلى ClickHouse بزمن استجابة أقل من 250 مللي ثانية عبر 14 سلسلة فندقية.',
-    content: `### The Challenge: Legacy Transactional Silos & ERP Lockouts
+    excerpt: 'Architecture blueprint for zero-downtime CDC streaming from Oracle OPERA PMS into ClickHouse with modeled sub-250ms latency across hotel networks.',
+    excerpt_ar: 'مخطط معماري لالتقاط تدفقات تغيير البيانات (CDC) من أنظمة Oracle OPERA PMS إلى ClickHouse بزمن استجابة أقل من 250 مللي ثانية لشبكات الفنادق.',
+    content: `> **Architecture Blueprint / Modeled Benchmark:** The 14-property topology, 78% PMS load reduction, and 6.2% ADR lift below represent a **reference architecture benchmark** modeled from hospitality BI and OPERA PMS engineering engagements.
+
+### The Challenge: Legacy Transactional Silos & ERP Lockouts
 Hospitality enterprises operating on OPERA PMS often suffer from fragmented databases that lock away critical reservation and financial metrics. Querying production transaction tables for executive reports frequently leads to database lockouts and degraded check-in speeds.
 
 ### The Architecture: CDC + Kafka + ClickHouse Lakehouse
@@ -313,7 +319,7 @@ ORDER BY (property_id, check_in_date, booking_id);
     readTime: '7 min read',
     date: 'Oct 2024',
     author: 'Islam Samy',
-    excerpt: 'How to combine CrewAI, LangChain, and self-hosted n8n webhooks to build production-grade autonomous agent networks that eliminate 60% of manual operational overhead.',
+    excerpt: 'How CrewAI, LangChain, and self-hosted n8n webhooks power autonomous multi-agent workflows modeled to cut repetitive operational overhead by 60%.',
     excerpt_ar: 'كيفية الجمع بين CrewAI وLangChain وتكاملات n8n المدارة ذاتياً لبناء شبكات وكلاء مستقلة تلغي 60% من الهدر التشغيلي اليدوي.',
     content: `### Beyond Chatbots: Autonomous Agent Systems in Production
 Most enterprises struggle with single-prompt LLM scripts that hallucinate or fail silently on multi-step workflows. True operational ROI requires autonomous agent graphs with strict task specialization, memory checkpoints, and deterministic fallback loops.
@@ -353,7 +359,7 @@ Most enterprises struggle with single-prompt LLM scripts that hallucinate or fai
     readTime: '9 min read',
     date: 'Sep 2024',
     author: 'Islam Samy',
-    excerpt: 'Key lessons learned designing a tailored Next.js and PostgreSQL manufacturing ERP: Bill of Materials modeling, shop-floor barcode telemetry, and real-time scrap reduction.',
+    excerpt: 'Lessons from designing a custom PostgreSQL and Next.js manufacturing ERP with multi-stage BOM modeling, barcode telemetry, and scrap reduction.',
     excerpt_ar: 'أهم الدروس المستفادة من تصميم نظام ERP صناعي مخصص باستخدام Next.js وPostgreSQL: نمذجة قوائم المواد BOM، وقراءات الباركود اللحظية، وخفض الهدر الصناعي.',
     content: `### Why Generic Off-The-Shelf ERPs Fail Industrial Plants
 Commercial ERP behemoths often cost hundreds of thousands of dollars, demand painful multi-year implementations, and force unique factory shop floors into rigid generic molds. A tailored modular ERP solves this by mirroring exact physical manufacturing stages.

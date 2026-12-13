@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAdminAuth } from '@/lib/hooks';
+import { supabase } from '@/lib/supabase/client';
 import Link from 'next/link';
 
 export default function AdminLoginPage() {
@@ -12,7 +13,29 @@ export default function AdminLoginPage() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const handleForgotPassword = async () => {
+    setErrorMsg(null);
+    setResetMsg(null);
+    const email = identifier.includes('@') ? identifier.trim() : 'islamsamydev@gmail.com';
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/admin/reset-password`,
+      });
+      if (error) {
+        setErrorMsg(error.message);
+      } else {
+        setResetMsg(`Password reset link sent to ${email}. Open it to set your new password.`);
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to send reset email.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,6 +129,11 @@ export default function AdminLoginPage() {
                 {errorMsg}
               </span>
             )}
+            {resetMsg && (
+              <span className="text-[11px] text-emerald-500 dark:text-emerald-400 font-mono text-center mt-1">
+                {resetMsg}
+              </span>
+            )}
           </div>
 
           <button
@@ -114,6 +142,15 @@ export default function AdminLoginPage() {
             className="w-full mt-1 py-3.5 rounded-xl bg-primary-container text-on-primary-container font-semibold text-xs uppercase tracking-wider hover:bg-primary hover:text-on-primary shadow-[0_0_20px_rgba(160,120,255,0.4)] transition-all disabled:opacity-50"
           >
             {loading ? 'Verifying Admin Credentials...' : 'Authenticate & Enter Console'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={loading}
+            className="w-full py-2 text-xs text-secondary hover:underline font-medium transition-colors"
+          >
+            Forgot Password? Send Reset Link to islamsamydev@gmail.com
           </button>
         </form>
 

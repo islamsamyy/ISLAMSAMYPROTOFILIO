@@ -150,6 +150,7 @@ export default function BlogPage() {
                     cat === 'All'
                       ? articles.length
                       : articles.filter((a) => a.category === cat).length;
+                  if (cat !== 'All' && count === 0) return null;
                   return (
                     <button
                       key={cat}
