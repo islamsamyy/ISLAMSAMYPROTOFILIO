@@ -266,12 +266,16 @@ export function CertificationsSection() {
               type="button"
               onClick={() => setPage(idx)}
               aria-label={`Go to page ${idx + 1}`}
-              className={`h-2 rounded-full transition-all ${
-                idx === safePage
-                  ? 'w-7 bg-primary'
-                  : 'w-2 bg-surface-container-highest hover:bg-primary/50'
-              }`}
-            />
+              className="p-2 min-w-[24px] min-h-[24px] flex items-center justify-center group"
+            >
+              <span
+                className={`block h-2 rounded-full transition-all ${
+                  idx === safePage
+                    ? 'w-7 bg-primary'
+                    : 'w-2 bg-surface-container-highest group-hover:bg-primary/50'
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}
