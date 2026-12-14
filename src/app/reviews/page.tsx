@@ -179,10 +179,10 @@ export default function ReviewsPage() {
               </span>
               {[
                 { id: 'all', label: t('reviewsPage.filterAll') },
-                { id: 'opera', label: t('reviewsPage.filterOpera') },
-                { id: 'lakehouse', label: t('reviewsPage.filterLakehouse') },
-                { id: 'ml', label: t('reviewsPage.filterMl') },
-                { id: 'telemetry', label: t('reviewsPage.filterTelemetry') },
+                { id: 'e-commerce', label: language === 'ar' ? 'تطوير المواقع والمتاجر' : 'Web & E-commerce' },
+                { id: 'automation', label: language === 'ar' ? 'الذكاء الاصطناعي والأتمتة' : 'AI & Automation' },
+                { id: 'power bi', label: language === 'ar' ? 'تحليل البيانات وPower BI' : 'Data & Power BI' },
+                { id: 'erp', label: language === 'ar' ? 'أنظمة ERP وCRM' : 'ERP & CRM' },
               ].map((tab) => (
                 <button
                   key={tab.id}

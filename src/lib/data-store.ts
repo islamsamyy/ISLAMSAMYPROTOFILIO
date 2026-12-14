@@ -13,7 +13,7 @@ const STORAGE_KEYS = {
   PACKAGES: 'islam_data_packages_v1',
   CONSULTATION: 'islam_data_consultation_v1',
   ARTICLES: 'islam_data_articles_v1',
-  REVIEWS: 'islam_data_reviews_v1',
+  REVIEWS: 'islam_data_reviews_v2',
   RESERVATIONS: 'islam_data_reservations_v1',
   CERTIFICATIONS: 'islam_data_certifications_v1',
   EXPERIENCES: 'islam_data_experiences_v1',
@@ -790,6 +790,13 @@ export function setStoredReviews(reviews: ClientReview[]) {
   notifyLocal('reviews');
 }
 
+const DEPRECATED_REVIEW_IDS = new Set([
+  'rev-safir',
+  'rev-fintech',
+  'rev-telecom',
+  'rev-logistics',
+]);
+
 export async function fetchReviewsFromSupabase(): Promise<ClientReview[]> {
   const { data, error } = await supabase
     .from('reviews')
@@ -799,7 +806,15 @@ export async function fetchReviewsFromSupabase(): Promise<ClientReview[]> {
   if (error || !data || data.length === 0) {
     return getStoredReviews();
   }
-  const mapped = data.map(mapReviewRowToItem);
+  const mapped = data
+    .map(mapReviewRowToItem)
+    .filter((r) => !DEPRECATED_REVIEW_IDS.has(r.id));
+
+  if (mapped.length === 0) {
+    cacheLocally(STORAGE_KEYS.REVIEWS, initialReviews);
+    return initialReviews;
+  }
+
   cacheLocally(STORAGE_KEYS.REVIEWS, mapped);
   return mapped;
 }
